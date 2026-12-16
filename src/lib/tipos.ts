@@ -23,6 +23,17 @@ export const ESTADO_LABEL: Record<EstadoGiftCard, string> = {
   ANULADA: 'Anulada',
 }
 
+export type FormaPago = 'EFECTIVO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA' | 'QR'
+
+/** Coincide con `FORMAS_PAGO` en apps-script/Code.gs. */
+export const FORMA_PAGO_LABEL: Record<FormaPago, string> = {
+  EFECTIVO: 'Efectivo',
+  DEBITO: 'Tarjeta de débito',
+  CREDITO: 'Tarjeta de crédito',
+  TRANSFERENCIA: 'Transferencia',
+  QR: 'Pago con QR',
+}
+
 export interface GiftCard {
   id: string
   codigo: string
@@ -48,6 +59,8 @@ export interface GiftCard {
   fechaAnulacion: string
   anuladoPor: string
   motivoAnulacion: string
+  /** Vacío en tarjetas emitidas antes de registrar la forma de pago. */
+  formaPago: FormaPago | ''
 }
 
 /** Resultado de consultar un código en caja (`verificarGiftCard`). */

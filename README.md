@@ -18,6 +18,8 @@ y PWA heredados de `gestor-tareas`; funcionalidad de negocio del sistema anterio
 - Tarjeta visual con QR generado en el navegador: descarga **PNG** o **PDF** y compartir por **WhatsApp**
   (menú nativo del celular con la imagen; en escritorio abre `wa.me` con el texto).
 - Canje en caja escaneando el QR con la cámara o escribiendo el código.
+- Comprobante de pago (ticket de 80 mm o A4) para imprimir o descargar en PDF, con la forma de pago. El
+  código sale parcialmente oculto y no reemplaza a una factura.
 - Estados: `ACTIVA`, `USADA`, `VENCIDA`, `ANULADA`. Anulación con motivo.
 - Listado con búsqueda, filtro por estado, contadores y exportación a CSV.
 - Instalable como app (PWA), tema claro/oscuro.

@@ -1,5 +1,5 @@
 import { fechaCorta, fechaHoraCorta } from './giftcard'
-import type { GiftCard } from './tipos'
+import { FORMA_PAGO_LABEL, type GiftCard } from './tipos'
 
 /** Escapa una celda; además neutraliza fórmulas (=, +, -, @) para que Excel no las ejecute. */
 function celda(valor: string | number): string {
@@ -9,7 +9,7 @@ function celda(valor: string | number): string {
 }
 
 export function exportarCsv(filas: GiftCard[], sucursales: Map<string, string>): void {
-  const cab = ['Código', 'Comprador', 'Destinatario', 'Email', 'Teléfono', 'Monto (Gs)', 'Emisión', 'Vencimiento', 'Estado', 'Sucursal', 'Creado por', 'Fecha uso', 'Canjeado por', 'Sucursal canje']
+  const cab = ['Código', 'Comprador', 'Destinatario', 'Email', 'Teléfono', 'Monto (Gs)', 'Emisión', 'Vencimiento', 'Estado', 'Sucursal', 'Creado por', 'Fecha uso', 'Canjeado por', 'Sucursal canje', 'Forma de pago']
   const lineas = filas.map((g) =>
     [
       g.codigo,
@@ -26,6 +26,7 @@ export function exportarCsv(filas: GiftCard[], sucursales: Map<string, string>):
       g.fechaUso ? fechaHoraCorta(g.fechaUso) : '',
       g.canjeadoPor,
       g.sucursalCanje,
+      g.formaPago ? FORMA_PAGO_LABEL[g.formaPago] : '',
     ]
       .map(celda)
       .join(';'),

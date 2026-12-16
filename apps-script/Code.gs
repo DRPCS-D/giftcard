@@ -21,7 +21,7 @@
  *   "GiftCards":  id | codigo | comprador | destinatario | email | telefono | monto |
  *                 mensaje | notas | fechaEmision | fechaVencimiento | estado | fechaUso |
  *                 canjeadoPor | sucursalCanje | creadoPor | sucursalId | fechaAnulacion |
- *                 anuladoPor | motivoAnulacion
+ *                 anuladoPor | motivoAnulacion | formaPago
  *   "Sucursales": id | nombre | direccion | activo
  *   "Usuarios":   usuario | password | rol | activo | sucursales | nombre
  *
@@ -50,13 +50,14 @@ var COL_GC = {
   id: 0, codigo: 1, comprador: 2, destinatario: 3, email: 4, telefono: 5, monto: 6,
   mensaje: 7, notas: 8, fechaEmision: 9, fechaVencimiento: 10, estado: 11, fechaUso: 12,
   canjeadoPor: 13, sucursalCanje: 14, creadoPor: 15, sucursalId: 16, fechaAnulacion: 17,
-  anuladoPor: 18, motivoAnulacion: 19
+  anuladoPor: 18, motivoAnulacion: 19, formaPago: 20
 };
 var COL_SUC = { id: 0, nombre: 1, direccion: 2, activo: 3 };
 var COL_USR = { usuario: 0, password: 1, rol: 2, activo: 3, sucursales: 4, nombre: 5 };
 
 var ESTADOS = ['ACTIVA', 'USADA', 'VENCIDA', 'ANULADA'];
 var ROLES = ['admin', 'gerente', 'cajero'];
+var FORMAS_PAGO = ['EFECTIVO', 'DEBITO', 'CREDITO', 'TRANSFERENCIA', 'QR'];
 
 var MONTO_MINIMO = 1000;
 var MONTO_MAXIMO = 100000000;
@@ -280,6 +281,7 @@ function handleCrearGiftCard_(body) {
   var notas = limpiar_(body.notas, 50);
   var monto = Number(body.monto);
   var vencimiento = String(body.fechaVencimiento || '').trim();
+  var formaPago = String(body.formaPago || '').trim().toUpperCase();
 
   if (!comprador) throw new Error('Falta el nombre del comprador.');
   if (!destinatario) throw new Error('Falta el nombre del destinatario.');
@@ -290,6 +292,7 @@ function handleCrearGiftCard_(body) {
   }
   if (!fechaIsoValida_(vencimiento)) throw new Error('La fecha de vencimiento no es válida.');
   if (vencimiento < hoyISO_()) throw new Error('La fecha de vencimiento no puede ser anterior a hoy.');
+  if (FORMAS_PAGO.indexOf(formaPago) === -1) throw new Error('Elige la forma de pago.');
 
   // El gerente emite siempre en su sucursal; el admin, en la suya si tiene (si no, queda sin sucursal).
   var sucursalId = user.sucursales.length ? user.sucursales[0] : '';
@@ -322,6 +325,7 @@ function handleCrearGiftCard_(body) {
     fila[COL_GC.fechaAnulacion] = '';
     fila[COL_GC.anuladoPor] = '';
     fila[COL_GC.motivoAnulacion] = '';
+    fila[COL_GC.formaPago] = formaPago;
     agregarFilaTexto_(sheet, fila);
     bumpRevision_('giftcards');
   } finally {
@@ -502,7 +506,9 @@ function rowToGiftCard_(row) {
     sucursalId: String(row[COL_GC.sucursalId]).trim(),
     fechaAnulacion: fechaTexto_(row[COL_GC.fechaAnulacion], 'yyyy-MM-dd HH:mm'),
     anuladoPor: String(row[COL_GC.anuladoPor]),
-    motivoAnulacion: String(row[COL_GC.motivoAnulacion])
+    motivoAnulacion: String(row[COL_GC.motivoAnulacion]),
+    // Las tarjetas anteriores a esta columna no la tienen.
+    formaPago: String(row[COL_GC.formaPago] || '')
   };
 }
 
@@ -883,7 +889,7 @@ function validarSucursalesDeRol_(rol, valor) {
 var ENCABEZADOS = {
   GiftCards: ['id', 'codigo', 'comprador', 'destinatario', 'email', 'telefono', 'monto', 'mensaje', 'notas',
               'fechaEmision', 'fechaVencimiento', 'estado', 'fechaUso', 'canjeadoPor', 'sucursalCanje',
-              'creadoPor', 'sucursalId', 'fechaAnulacion', 'anuladoPor', 'motivoAnulacion'],
+              'creadoPor', 'sucursalId', 'fechaAnulacion', 'anuladoPor', 'motivoAnulacion', 'formaPago'],
   Sucursales: ['id', 'nombre', 'direccion', 'activo'],
   Usuarios: ['usuario', 'password', 'rol', 'activo', 'sucursales', 'nombre']
 };

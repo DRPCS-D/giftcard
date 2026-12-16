@@ -1,25 +1,27 @@
-import { Gift, Loader2 } from 'lucide-react'
+import { Gift, Loader2, Receipt } from 'lucide-react'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { ErrorBox } from '@/components/ui/estado'
-import { Field, Input, Textarea } from '@/components/ui/field'
+import { Field, Input, Select, Textarea } from '@/components/ui/field'
 import { Modal } from '@/components/ui/modal'
+import { ComprobantePanel } from '@/components/giftcards/ComprobantePanel'
 import { TarjetaAcciones } from '@/components/giftcards/TarjetaAcciones'
 import { useAuth } from '@/hooks/useAuth'
 import { crearGiftCard } from '@/hooks/useGiftCards'
 import { FORM_VACIO, LIMITES, MONTO_MINIMO, MONTO_PASO, hoyISO, validarGiftCard, type DatosGiftCard } from '@/lib/giftcard'
 import { sincronizar } from '@/lib/tablas'
-import type { GiftCard } from '@/lib/tipos'
+import { FORMA_PAGO_LABEL, type FormaPago, type GiftCard } from '@/lib/tipos'
 
 export default function Nueva() {
-  const { puedeGestionar } = useAuth()
+  const { puedeGestionar, usuario, sucursales } = useAuth()
   const navigate = useNavigate()
   const [datos, setDatos] = useState<DatosGiftCard>(FORM_VACIO)
   const [error, setError] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [creada, setCreada] = useState<GiftCard | null>(null)
+  const [verComprobante, setVerComprobante] = useState(false)
 
   useEffect(() => {
     if (!puedeGestionar) navigate('/', { replace: true })
@@ -69,11 +71,13 @@ export default function Nueva() {
       fechaUso: '',
       canjeadoPor: '',
       sucursalCanje: '',
-      creadoPor: '',
-      sucursalId: '',
+      // Mismo criterio que el servidor: usuario y sucursal de la sesión.
+      creadoPor: usuario ?? '',
+      sucursalId: sucursales[0] ?? '',
       fechaAnulacion: '',
       anuladoPor: '',
       motivoAnulacion: '',
+      formaPago: datos.formaPago as FormaPago,
     })
   }
 
@@ -124,6 +128,17 @@ export default function Nueva() {
           </Field>
         </div>
 
+        <Field label="Forma de pago *">
+          <Select value={datos.formaPago} onChange={set('formaPago')} required>
+            <option value="">Elegir…</option>
+            {Object.entries(FORMA_PAGO_LABEL).map(([valor, etiqueta]) => (
+              <option key={valor} value={valor}>
+                {etiqueta}
+              </option>
+            ))}
+          </Select>
+        </Field>
+
         <Field label="Notas internas" hint="Solo las ve el personal; no se imprimen en la tarjeta.">
           <Textarea value={datos.notas} onChange={set('notas')} maxLength={LIMITES.notas} rows={2} />
         </Field>
@@ -145,15 +160,26 @@ export default function Nueva() {
 
       <Modal
         abierto={creada !== null}
-        titulo="Gift card creada"
+        titulo={verComprobante ? 'Comprobante de pago' : 'Gift card creada'}
         descripcion={creada ? `Código ${creada.codigo}` : undefined}
         ancho="max-w-3xl"
         onCerrar={() => {
           setCreada(null)
+          setVerComprobante(false)
           setDatos(FORM_VACIO)
         }}
       >
-        {creada && <TarjetaAcciones gc={creada} puedeReenviar={false} />}
+        {creada &&
+          (verComprobante ? (
+            <ComprobantePanel gc={creada} onVolver={() => setVerComprobante(false)} />
+          ) : (
+            <div className="space-y-4">
+              <TarjetaAcciones gc={creada} puedeReenviar={false} />
+              <Button size="sm" onClick={() => setVerComprobante(true)}>
+                <Receipt /> Comprobante de pago
+              </Button>
+            </div>
+          ))}
       </Modal>
     </div>
   )

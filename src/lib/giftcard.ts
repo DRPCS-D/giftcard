@@ -29,6 +29,14 @@ export function codigoValido(codigo: string): boolean {
   return RE_CODIGO.test(codigo)
 }
 
+/**
+ * Tapa el último bloque del código. El comprobante queda en caja o lo guarda el
+ * comprador: con el código completo cualquiera que lo vea podría canjearlo.
+ */
+export function ocultarCodigo(codigo: string): string {
+  return codigo.replace(/[A-Z0-9]{4}$/, '****')
+}
+
 /** 150000 → "150.000 Gs" (separador de miles de es-PY). */
 export function formatoGs(monto: number): string {
   return `${new Intl.NumberFormat('es-PY').format(Math.round(monto))} Gs`
@@ -61,6 +69,7 @@ export interface DatosGiftCard {
   monto: string
   fechaVencimiento: string
   notas: string
+  formaPago: string
 }
 
 export const FORM_VACIO: DatosGiftCard = {
@@ -72,6 +81,7 @@ export const FORM_VACIO: DatosGiftCard = {
   monto: '',
   fechaVencimiento: '',
   notas: '',
+  formaPago: '',
 }
 
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -85,6 +95,7 @@ export function validarGiftCard(d: DatosGiftCard): string | null {
   if (!Number.isInteger(monto) || monto < MONTO_MINIMO) return `El monto mínimo es ${formatoGs(MONTO_MINIMO)}.`
   if (!d.fechaVencimiento) return 'Falta la fecha de vencimiento.'
   if (d.fechaVencimiento < hoyISO()) return 'La fecha de vencimiento no puede ser anterior a hoy.'
+  if (!d.formaPago) return 'Elegí la forma de pago.'
   return null
 }
 

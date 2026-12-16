@@ -1,8 +1,9 @@
-import { Ban, Download, Gift, Search } from 'lucide-react'
+import { Ban, Download, Gift, Receipt, Search } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { BadgeEstado } from '@/components/giftcards/badges'
+import { ComprobantePanel } from '@/components/giftcards/ComprobantePanel'
 import { TarjetaAcciones } from '@/components/giftcards/TarjetaAcciones'
 import { Button } from '@/components/ui/button'
 import { ErrorBox, Vacio } from '@/components/ui/estado'
@@ -16,7 +17,7 @@ import { useSucursales } from '@/hooks/useSucursales'
 import { normalizar } from '@/lib/format'
 import { fechaCorta, fechaHoraCorta, formatoGs } from '@/lib/giftcard'
 import { exportarCsv } from '@/lib/csv'
-import { ESTADOS_GIFTCARD, ESTADO_LABEL, type EstadoGiftCard, type GiftCard } from '@/lib/tipos'
+import { ESTADOS_GIFTCARD, ESTADO_LABEL, FORMA_PAGO_LABEL, type EstadoGiftCard, type GiftCard } from '@/lib/tipos'
 
 export default function Tarjetas() {
   const { puedeGestionar, esAdmin, sucursales: misSucursales } = useAuth()
@@ -28,6 +29,7 @@ export default function Tarjetas() {
   const [estado, setEstado] = useState<EstadoGiftCard | ''>('')
   const [detalle, setDetalle] = useState<GiftCard | null>(null)
   const [anulando, setAnulando] = useState(false)
+  const [verComprobante, setVerComprobante] = useState(false)
   const [motivo, setMotivo] = useState('')
   const [procesando, setProcesando] = useState(false)
 
@@ -87,7 +89,7 @@ export default function Tarjetas() {
       </div>
 
       {loading ? (
-        <TableSkeleton columnas={[16, 20, 18, 14, 12, 12, 8]} />
+        <TableSkeleton columnas={[16, 20, 18, 14, 12, 12, 8, 6]} />
       ) : error ? (
         <ErrorBox mensaje={error} />
       ) : filtradas.length === 0 ? (
@@ -105,6 +107,9 @@ export default function Tarjetas() {
                   <th className="px-4 py-2.5 text-right font-medium">Monto</th>
                   <th className="px-4 py-2.5 font-medium">Vence</th>
                   <th className="px-4 py-2.5 font-medium">Estado</th>
+                  <th className="px-4 py-2.5">
+                    <span className="sr-only">Comprobante</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -130,6 +135,23 @@ export default function Tarjetas() {
                     <td className="px-4 py-2.5">
                       <BadgeEstado estado={g.estado} />
                     </td>
+                    <td className="px-2 py-1 text-right">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        title="Comprobante de pago"
+                        aria-label={`Comprobante de pago de ${g.codigo}`}
+                        // La fila abre el detalle: el botón no debe propagar.
+                        onKeyDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          setVerComprobante(true)
+                          setDetalle(g)
+                        }}
+                      >
+                        <Receipt />
+                      </Button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -140,23 +162,29 @@ export default function Tarjetas() {
 
       <Modal
         abierto={actual !== null}
-        titulo="Gift card"
+        titulo={verComprobante ? 'Comprobante de pago' : 'Gift card'}
         descripcion={actual?.codigo}
         ancho="max-w-3xl"
         onCerrar={() => {
           setDetalle(null)
           setAnulando(false)
+          setVerComprobante(false)
           setMotivo('')
         }}
       >
-        {actual && (
+        {actual && verComprobante && <ComprobantePanel gc={actual} onVolver={() => setVerComprobante(false)} />}
+        {actual && !verComprobante && (
           <div className="space-y-5">
             <TarjetaAcciones gc={actual} puedeReenviar={puedeOperar} />
+            <Button variant="outline" size="sm" onClick={() => setVerComprobante(true)}>
+              <Receipt /> Comprobante de pago
+            </Button>
 
             <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
               <Dato k="Estado" v={<BadgeEstado estado={actual.estado} />} />
               <Dato k="Sucursal emisora" v={nombreSucursal.get(actual.sucursalId) ?? '—'} />
               <Dato k="Emitida" v={`${fechaCorta(actual.fechaEmision)} por ${actual.creadoPor || '—'}`} />
+              <Dato k="Forma de pago" v={actual.formaPago ? FORMA_PAGO_LABEL[actual.formaPago] : '—'} />
               <Dato k="Email" v={actual.email || '—'} />
               <Dato k="WhatsApp" v={actual.telefono || '—'} />
               {actual.notas && <Dato k="Notas" v={actual.notas} />}

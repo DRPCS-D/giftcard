@@ -5,6 +5,7 @@ import {
   fechaCorta,
   formatearCodigo,
   formatoGs,
+  ocultarCodigo,
   telefonoWhatsApp,
   validarGiftCard,
 } from './giftcard'
@@ -31,6 +32,12 @@ describe('codigoValido', () => {
   })
 })
 
+describe('ocultarCodigo', () => {
+  it('tapa el último bloque', () => {
+    expect(ocultarCodigo('PAT-AB12-CD34')).toBe('PAT-AB12-****')
+  })
+})
+
 describe('formatoGs', () => {
   it('usa punto como separador de miles', () => {
     expect(formatoGs(150000)).toBe('150.000 Gs')
@@ -52,9 +59,10 @@ describe('telefonoWhatsApp', () => {
 })
 
 describe('validarGiftCard', () => {
-  const ok = { ...FORM_VACIO, comprador: 'Ana', destinatario: 'Luis', monto: '50000', fechaVencimiento: '2999-01-01' }
+  const ok = { ...FORM_VACIO, comprador: 'Ana', destinatario: 'Luis', monto: '50000', fechaVencimiento: '2999-01-01', formaPago: 'EFECTIVO' }
   it('acepta datos correctos', () => expect(validarGiftCard(ok)).toBeNull())
   it('rechaza monto bajo', () => expect(validarGiftCard({ ...ok, monto: '500' })).toMatch(/monto/i))
   it('rechaza email inválido', () => expect(validarGiftCard({ ...ok, email: 'x' })).toMatch(/email/i))
+  it('exige forma de pago', () => expect(validarGiftCard({ ...ok, formaPago: '' })).toMatch(/forma de pago/))
   it('rechaza vencimiento pasado', () => expect(validarGiftCard({ ...ok, fechaVencimiento: '2000-01-01' })).toMatch(/anterior/))
 })
