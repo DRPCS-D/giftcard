@@ -41,7 +41,52 @@ var SHEET_SUCURSALES = 'Sucursales';
 var SHEET_USUARIOS = 'Usuarios';
 
 var MARCA = 'Gift Card Patachoca';
-var LOGO_URL = 'https://www.patachoca.com.py/assets/patachoca/images/logo.png';
+// public/logo-blanco.png incrustado: el email no depende de descargar el logo de otro sitio.
+var LOGO_BLANCO_BASE64 =
+  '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';
 var WEB_URL = 'https://www.patachoca.com.py';
 var WHATSAPP_URL = 'https://wa.me/595984105482';
 
@@ -541,50 +586,92 @@ function descargarBlob_(url, nombre) {
 }
 
 function enviarEmailGiftCard_(gc) {
-  var imagenes = {};
-  var logo = null;
+  var imagenes = {
+    logo: Utilities.newBlob(Utilities.base64Decode(LOGO_BLANCO_BASE64), 'image/png', 'logo.png')
+  };
   var qr = null;
-  try { logo = descargarBlob_(LOGO_URL, 'logo.png'); } catch (e) {}
   try {
     qr = descargarBlob_('https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=4&data=' + encodeURIComponent(gc.codigo), 'qr.png');
   } catch (e) {}
-  if (logo) imagenes.logo = logo;
   if (qr) imagenes.qr = qr;
 
-  var html =
-    '<div style="background:#f0f4f8;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">' +
-    '<div style="max-width:560px;margin:0 auto;background:#fff;border-radius:16px;overflow:hidden">' +
-    '<div style="padding:22px 28px;text-align:center;border-bottom:4px solid #0093D7">' +
-      (logo ? '<img src="cid:logo" alt="Patachoca" style="height:30px">' : '<strong style="font-size:22px;color:#0093D7">PATACHOCA</strong>') +
-    '</div>' +
-    '<div style="padding:28px">' +
-      '<p style="margin:0 0 6px;font-size:18px;color:#221F32">¡Hola, <strong>' + esc_(gc.destinatario) + '</strong>!</p>' +
-      '<p style="margin:0 0 20px;color:#555;font-size:15px">' + esc_(gc.comprador) + ' te regaló una Gift Card Patachoca.</p>' +
-      '<div style="background:linear-gradient(135deg,#0093D7,#0a6fa8);border-radius:14px;padding:22px;color:#fff">' +
-        '<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.85">Gift Card</div>' +
-        '<div style="margin:10px 0 4px;font-size:14px">' + esc_(gc.mensaje) + '</div>' +
-        '<div style="font-size:40px;font-weight:bold;line-height:1.1">' + formatoGs_(gc.monto) + ' <span style="font-size:18px">Gs</span></div>' +
-        '<div style="margin-top:16px;font-family:Courier New,monospace;font-size:22px;font-weight:bold;letter-spacing:2px">' + esc_(gc.codigo) + '</div>' +
-        '<div style="margin-top:6px;font-size:13px;opacity:.9">Válida hasta el ' + esc_(fechaCorta_(gc.fechaVencimiento)) + '</div>' +
-      '</div>' +
-      (qr ? '<div style="text-align:center;margin-top:22px"><img src="cid:qr" alt="QR" width="180" height="180" style="border:1px solid #e2e8f0;border-radius:8px"><p style="margin:6px 0 0;color:#718096;font-size:12px">Mostrá este código QR en caja</p></div>' : '') +
-      '<p style="margin:22px 0 0;color:#555;font-size:14px;text-align:center">Canjeala en cualquier sucursal Patachoca presentando este email o el código.</p>' +
-    '</div>' +
-    '<div style="background:#221F32;color:#cbd5e0;padding:18px 28px;text-align:center;font-size:12px">' +
-      '<a href="' + WEB_URL + '" style="color:#fff;text-decoration:none">www.patachoca.com.py</a> · ' +
-      '<a href="' + WHATSAPP_URL + '" style="color:#fff;text-decoration:none">WhatsApp</a><br>' +
-      'Tiendas Asunción y Ciudad del Este · Esta Gift Card es personal e intransferible' +
-    '</div>' +
-    '</div></div>';
-
-  var opciones = { htmlBody: html, name: MARCA };
-  if (logo || qr) opciones.inlineImages = imagenes;
   MailApp.sendEmail(
     gc.email,
     gc.comprador + ' te regaló una Gift Card Patachoca',
     'Tu Gift Card Patachoca: código ' + gc.codigo + ' por ' + formatoGs_(gc.monto) + ' Gs, válida hasta el ' + fechaCorta_(gc.fechaVencimiento) + '.',
-    opciones
+    { htmlBody: htmlEmailGiftCard_(gc, !!qr), name: MARCA, inlineImages: imagenes }
   );
+}
+
+/**
+ * Cuerpo del email. La tarjeta imita a TarjetaVisual.tsx de la app, armada con
+ * tablas porque los clientes de correo no respetan flex ni posiciones absolutas.
+ */
+function htmlEmailGiftCard_(gc, conQr) {
+  var titulos = "font-family:Poppins,'Trebuchet MS',Arial,sans-serif;";
+  var rotulo = 'font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.75;';
+  var fondo = 'background-color:#0a6fa8;' +
+    'background-image:radial-gradient(circle at 100% 0%,rgba(255,255,255,.08) 110px,rgba(255,255,255,0) 111px),' +
+    'radial-gradient(circle at 4% 104%,rgba(219,29,115,.28) 100px,rgba(219,29,115,0) 101px),' +
+    'radial-gradient(circle at 66% 108%,rgba(237,166,51,.28) 56px,rgba(237,166,51,0) 57px),' +
+    'linear-gradient(135deg,#0093D7 0%,#0a6fa8 60%,#221F32 130%);';
+
+  var tarjeta =
+    '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="' + fondo + 'border-radius:22px;color:#ffffff">' +
+    '<tr><td class="gc" style="padding:24px 26px 22px">' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' +
+        '<td style="vertical-align:middle"><img class="gc-logo" src="cid:logo" alt="PATACHOCA" width="212" height="22" style="display:block;color:#ffffff"></td>' +
+        '<td align="right" style="vertical-align:middle">' +
+          '<span style="' + titulos + 'display:inline-block;font-weight:600;font-size:11px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;background-color:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px">Gift Card</span>' +
+        '</td>' +
+      '</tr></table>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:20px"><tr>' +
+        '<td style="vertical-align:top;padding-right:12px">' +
+          '<div style="' + rotulo + '">Para</div>' +
+          '<div style="' + titulos + 'font-weight:600;font-size:22px;line-height:1.2;word-break:break-word">' + esc_(gc.destinatario) + '</div>' +
+          '<div style="margin-top:6px;font-size:14px;opacity:.9;word-break:break-word">' + esc_(gc.mensaje) + '</div>' +
+          '<div class="gc-monto" style="' + titulos + 'margin-top:16px;font-weight:700;font-size:38px;line-height:1.1">' + formatoGs_(gc.monto) + ' Gs</div>' +
+        '</td>' +
+        (conQr
+          ? '<td align="right" style="vertical-align:top;width:1%">' +
+              '<div style="background-color:#ffffff;border-radius:14px;padding:7px;line-height:0;display:inline-block">' +
+                '<img class="gc-qr" src="cid:qr" alt="Código QR" width="112" height="112" style="display:block">' +
+              '</div>' +
+            '</td>'
+          : '') +
+      '</tr></table>' +
+      '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin-top:28px"><tr>' +
+        '<td style="vertical-align:bottom">' +
+          '<div style="' + rotulo + '">Código</div>' +
+          '<div class="gc-codigo" style="font-family:\'Courier New\',monospace;font-weight:700;font-size:21px;letter-spacing:2px;white-space:nowrap">' + esc_(gc.codigo) + '</div>' +
+        '</td>' +
+        '<td align="right" style="vertical-align:bottom;font-size:11px">' +
+          '<div style="' + rotulo + '">Válida hasta</div>' +
+          '<div style="font-weight:600;font-size:15px">' + esc_(fechaCorta_(gc.fechaVencimiento)) + '</div>' +
+          '<div style="opacity:.75;margin-top:2px">Personal e intransferible</div>' +
+        '</td>' +
+      '</tr></table>' +
+    '</td></tr></table>';
+
+  return '<style>@media (max-width:480px){' +
+      '.gc{padding:18px 16px !important}' +
+      '.gc-logo{width:150px !important;height:auto !important}' +
+      '.gc-monto{font-size:27px !important}' +
+      '.gc-qr{width:88px !important;height:88px !important}' +
+      '.gc-codigo{font-size:16px !important;letter-spacing:1px !important}' +
+    '}</style>' +
+    '<div style="background:#f0f4f8;padding:24px 10px;font-family:Rubik,Arial,Helvetica,sans-serif">' +
+    '<div style="max-width:600px;margin:0 auto">' +
+      '<p style="margin:0 0 6px;font-size:18px;color:#221F32">¡Hola, <strong>' + esc_(gc.destinatario) + '</strong>!</p>' +
+      '<p style="margin:0 0 18px;color:#555555;font-size:15px">' + esc_(gc.comprador) + ' te regaló una Gift Card Patachoca.</p>' +
+      tarjeta +
+      '<p style="margin:20px 0;color:#555555;font-size:14px;text-align:center">Canjeala en cualquier sucursal Patachoca mostrando el código QR o el código.</p>' +
+      '<div style="background:#221F32;border-radius:14px;color:#cbd5e0;padding:16px 20px;text-align:center;font-size:12px;line-height:1.7">' +
+        '<a href="' + WEB_URL + '" style="color:#ffffff;text-decoration:none">www.patachoca.com.py</a> · ' +
+        '<a href="' + WHATSAPP_URL + '" style="color:#ffffff;text-decoration:none">WhatsApp</a><br>' +
+        'Tiendas Asunción y Ciudad del Este' +
+      '</div>' +
+    '</div></div>';
 }
 
 /**
