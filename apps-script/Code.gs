@@ -562,7 +562,7 @@ function enviarEmailGiftCard_(gc) {
       '<p style="margin:0 0 20px;color:#555;font-size:15px">' + esc_(gc.comprador) + ' te regaló una Gift Card Patachoca.</p>' +
       '<div style="background:linear-gradient(135deg,#0093D7,#0a6fa8);border-radius:14px;padding:22px;color:#fff">' +
         '<div style="font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.85">Gift Card</div>' +
-        '<div style="margin:10px 0 4px;font-size:14px">' + esc_(gc.mensaje) + ' <strong>' + esc_(gc.comprador) + '</strong></div>' +
+        '<div style="margin:10px 0 4px;font-size:14px">' + esc_(gc.mensaje) + '</div>' +
         '<div style="font-size:40px;font-weight:bold;line-height:1.1">' + formatoGs_(gc.monto) + ' <span style="font-size:18px">Gs</span></div>' +
         '<div style="margin-top:16px;font-family:Courier New,monospace;font-size:22px;font-weight:bold;letter-spacing:2px">' + esc_(gc.codigo) + '</div>' +
         '<div style="margin-top:6px;font-size:13px;opacity:.9">Válida hasta el ' + esc_(fechaCorta_(gc.fechaVencimiento)) + '</div>' +

@@ -5,7 +5,6 @@ import { fechaCorta, formatoGs } from '@/lib/giftcard'
 export interface DatosTarjeta {
   codigo: string
   destinatario: string
-  comprador: string
   mensaje: string
   monto: number
   fechaVencimiento: string
@@ -84,7 +83,7 @@ export const TarjetaVisual = forwardRef<HTMLDivElement, { datos: DatosTarjeta }>
             {datos.destinatario}
           </div>
           <div style={{ marginTop: 6, fontSize: 14, opacity: 0.9, overflowWrap: 'anywhere' }}>
-            {datos.mensaje} <strong>{datos.comprador}</strong>
+            {datos.mensaje}
           </div>
           <div style={{ marginTop: 18, fontFamily: 'Poppins, Rubik, sans-serif', fontWeight: 700, fontSize: 44, lineHeight: 1 }}>
             {formatoGs(datos.monto)}

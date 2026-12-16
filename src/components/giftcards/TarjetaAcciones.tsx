@@ -46,7 +46,6 @@ export function TarjetaAcciones({ gc, puedeReenviar }: { gc: GiftCard; puedeReen
           datos={{
             codigo: gc.codigo,
             destinatario: gc.destinatario,
-            comprador: gc.comprador,
             mensaje: gc.mensaje,
             monto: gc.monto,
             fechaVencimiento: gc.fechaVencimiento,

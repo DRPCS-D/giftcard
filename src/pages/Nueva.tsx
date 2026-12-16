@@ -10,7 +10,7 @@ import { ComprobantePanel } from '@/components/giftcards/ComprobantePanel'
 import { TarjetaAcciones } from '@/components/giftcards/TarjetaAcciones'
 import { useAuth } from '@/hooks/useAuth'
 import { crearGiftCard } from '@/hooks/useGiftCards'
-import { FORM_VACIO, LIMITES, MONTO_MINIMO, MONTO_PASO, hoyISO, validarGiftCard, type DatosGiftCard } from '@/lib/giftcard'
+import { FORM_VACIO, LIMITES, MENSAJE_DEFECTO, MONTO_MINIMO, MONTO_PASO, hoyISO, validarGiftCard, type DatosGiftCard } from '@/lib/giftcard'
 import { sincronizar } from '@/lib/tablas'
 import { FORMA_PAGO_LABEL, type FormaPago, type GiftCard } from '@/lib/tipos'
 
@@ -64,7 +64,7 @@ export default function Nueva() {
       email: datos.email.trim(),
       telefono: datos.telefono.trim(),
       monto: Number(datos.monto),
-      mensaje: datos.mensaje.trim(),
+      mensaje: datos.mensaje.trim() || MENSAJE_DEFECTO,
       notas: datos.notas.trim(),
       fechaEmision: hoyISO(),
       fechaVencimiento: datos.fechaVencimiento,
@@ -103,7 +103,7 @@ export default function Nueva() {
           <Input value={datos.destinatario} onChange={set('destinatario')} maxLength={LIMITES.destinatario} required />
         </Field>
 
-        <Field label="Mensaje" hint="Aparece antes del nombre del comprador.">
+        <Field label="Mensaje" hint="Se imprime tal cual en la tarjeta. El nombre no se agrega solo: escribilo si querés que salga.">
           <Input value={datos.mensaje} onChange={set('mensaje')} maxLength={LIMITES.mensaje} />
         </Field>
 
