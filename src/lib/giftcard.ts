@@ -77,7 +77,7 @@ export const FORM_VACIO: DatosGiftCard = {
   comprador: '',
   telefonoComprador: '',
   destinatario: '',
-  mensaje: MENSAJE_DEFECTO,
+  mensaje: '',
   email: '',
   telefono: '',
   monto: '',

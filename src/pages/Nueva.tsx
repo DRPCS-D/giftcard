@@ -103,8 +103,8 @@ export default function Nueva() {
           <Input value={datos.destinatario} onChange={set('destinatario')} maxLength={LIMITES.destinatario} required />
         </Field>
 
-        <Field label="Mensaje" hint="Se imprime tal cual en la tarjeta. El nombre no se agrega solo: escribilo si querés que salga.">
-          <Input value={datos.mensaje} onChange={set('mensaje')} maxLength={LIMITES.mensaje} />
+        <Field label="Mensaje" hint={`Se imprime tal cual en la tarjeta. Si lo dejás vacío, dirá «${MENSAJE_DEFECTO}».`}>
+          <Input value={datos.mensaje} onChange={set('mensaje')} maxLength={LIMITES.mensaje} placeholder="Con cariño de…" />
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
