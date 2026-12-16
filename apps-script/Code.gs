@@ -587,6 +587,18 @@ function enviarEmailGiftCard_(gc) {
   );
 }
 
+/**
+ * Diagnóstico: escribe tu correo en `destino` y ejecuta esta función desde el
+ * editor. El registro de ejecución muestra el cupo del día y si el envío falla.
+ */
+function probarEmail() {
+  var destino = '';
+  if (!destino) throw new Error('Escribe tu correo en la variable "destino" de probarEmail.');
+  Logger.log('Envíos disponibles hoy: ' + MailApp.getRemainingDailyQuota());
+  MailApp.sendEmail(destino, 'Prueba de correo - ' + MARCA, 'Si lees esto, el script puede enviar correos.', { name: MARCA });
+  Logger.log('Correo de prueba enviado a ' + destino);
+}
+
 // ---------- Revisiones (caché del frontend) ----------
 // Cada tabla lleva un contador que sube con cada alta, edición o baja; el
 // frontend lo consulta para saber si tiene que volver a bajar los datos.
