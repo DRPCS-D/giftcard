@@ -276,7 +276,7 @@ function handleCrearGiftCard_(body) {
 
   var comprador = limpiar_(body.comprador, 30);
   var destinatario = limpiar_(body.destinatario, 30);
-  var mensaje = limpiar_(body.mensaje, 50) || 'Con cariño de:';
+  var mensaje = limpiar_(body.mensaje, 50) || 'Con mucho cariño';
   var email = limpiar_(body.email, 120);
   var telefono = limpiar_(body.telefono, 25);
   var telefonoComprador = limpiar_(body.telefonoComprador, 25);

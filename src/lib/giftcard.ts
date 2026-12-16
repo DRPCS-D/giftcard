@@ -3,7 +3,7 @@
 export const PREFIJO_CODIGO = 'PAT'
 export const MONTO_MINIMO = 1000
 export const MONTO_PASO = 1000
-export const MENSAJE_DEFECTO = 'Con cariño de:'
+export const MENSAJE_DEFECTO = 'Con mucho cariño'
 
 export const LIMITES = { comprador: 30, destinatario: 30, mensaje: 50, notas: 50 } as const
 
