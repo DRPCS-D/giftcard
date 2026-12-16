@@ -9,7 +9,7 @@ function celda(valor: string | number): string {
 }
 
 export function exportarCsv(filas: GiftCard[], sucursales: Map<string, string>): void {
-  const cab = ['Código', 'Comprador', 'Destinatario', 'Email', 'Teléfono', 'Monto (Gs)', 'Emisión', 'Vencimiento', 'Estado', 'Sucursal', 'Creado por', 'Fecha uso', 'Canjeado por', 'Sucursal canje', 'Forma de pago']
+  const cab = ['Código', 'Comprador', 'Destinatario', 'Email', 'Teléfono destinatario', 'Monto (Gs)', 'Emisión', 'Vencimiento', 'Estado', 'Sucursal', 'Creado por', 'Fecha uso', 'Canjeado por', 'Sucursal canje', 'Forma de pago', 'Teléfono comprador']
   const lineas = filas.map((g) =>
     [
       g.codigo,
@@ -27,6 +27,7 @@ export function exportarCsv(filas: GiftCard[], sucursales: Map<string, string>):
       g.canjeadoPor,
       g.sucursalCanje,
       g.formaPago ? FORMA_PAGO_LABEL[g.formaPago] : '',
+      g.telefonoComprador,
     ]
       .map(celda)
       .join(';'),

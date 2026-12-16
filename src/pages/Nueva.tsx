@@ -59,6 +59,7 @@ export default function Nueva() {
       id: r.id,
       codigo: r.codigo,
       comprador: datos.comprador.trim(),
+      telefonoComprador: datos.telefonoComprador.trim(),
       destinatario: datos.destinatario.trim(),
       email: datos.email.trim(),
       telefono: datos.telefono.trim(),
@@ -93,10 +94,14 @@ export default function Nueva() {
           <Field label="Comprador *">
             <Input value={datos.comprador} onChange={set('comprador')} maxLength={LIMITES.comprador} required autoFocus />
           </Field>
-          <Field label="Destinatario *">
-            <Input value={datos.destinatario} onChange={set('destinatario')} maxLength={LIMITES.destinatario} required />
+          <Field label="Teléfono del comprador" hint="Opcional.">
+            <Input type="tel" value={datos.telefonoComprador} onChange={set('telefonoComprador')} maxLength={25} placeholder="0981 123 456" autoComplete="off" />
           </Field>
         </div>
+
+        <Field label="Destinatario *">
+          <Input value={datos.destinatario} onChange={set('destinatario')} maxLength={LIMITES.destinatario} required />
+        </Field>
 
         <Field label="Mensaje" hint="Aparece antes del nombre del comprador.">
           <Input value={datos.mensaje} onChange={set('mensaje')} maxLength={LIMITES.mensaje} />

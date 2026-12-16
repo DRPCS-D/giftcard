@@ -62,6 +62,7 @@ export function fechaHoraCorta(iso: string | null | undefined): string {
 
 export interface DatosGiftCard {
   comprador: string
+  telefonoComprador: string
   destinatario: string
   mensaje: string
   email: string
@@ -74,6 +75,7 @@ export interface DatosGiftCard {
 
 export const FORM_VACIO: DatosGiftCard = {
   comprador: '',
+  telefonoComprador: '',
   destinatario: '',
   mensaje: MENSAJE_DEFECTO,
   email: '',
@@ -85,11 +87,13 @@ export const FORM_VACIO: DatosGiftCard = {
 }
 
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const RE_TELEFONO = /^[0-9+()\s-]{6,25}$/
 
 /** Mensaje del primer problema del formulario, o null si está todo bien. */
 export function validarGiftCard(d: DatosGiftCard): string | null {
   if (!d.comprador.trim()) return 'Falta el nombre del comprador.'
   if (!d.destinatario.trim()) return 'Falta el nombre del destinatario.'
+  if (d.telefonoComprador.trim() && !RE_TELEFONO.test(d.telefonoComprador.trim())) return 'El teléfono del comprador no es válido.'
   if (d.email.trim() && !RE_EMAIL.test(d.email.trim())) return 'El email no es válido.'
   const monto = Number(d.monto)
   if (!Number.isInteger(monto) || monto < MONTO_MINIMO) return `El monto mínimo es ${formatoGs(MONTO_MINIMO)}.`

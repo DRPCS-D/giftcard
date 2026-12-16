@@ -38,6 +38,8 @@ export interface GiftCard {
   id: string
   codigo: string
   comprador: string
+  /** Vacío si no se cargó. */
+  telefonoComprador: string
   destinatario: string
   email: string
   telefono: string

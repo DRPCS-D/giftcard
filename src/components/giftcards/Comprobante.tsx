@@ -55,6 +55,7 @@ export function Comprobante({
       <Fila k="Fecha" v={fechaCorta(gc.fechaEmision)} />
       <Fila k="Atendido por" v={gc.creadoPor || '—'} />
       <Fila k="Cliente" v={gc.comprador} />
+      {gc.telefonoComprador && <Fila k="Teléfono" v={gc.telefonoComprador} />}
       <Fila k="Destinatario" v={gc.destinatario} />
 
       <div style={raya} />

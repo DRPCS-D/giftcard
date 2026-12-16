@@ -42,7 +42,7 @@ export default function Tarjetas() {
     return data.filter((g) => {
       if (estado && g.estado !== estado) return false
       if (!q) return true
-      return normalizar([g.codigo, g.comprador, g.destinatario, g.email, nombreSucursal.get(g.sucursalId) ?? ''].join(' ')).includes(q)
+      return normalizar([g.codigo, g.comprador, g.telefonoComprador, g.destinatario, g.email, nombreSucursal.get(g.sucursalId) ?? ''].join(' ')).includes(q)
     })
   }, [data, busqueda, estado, nombreSucursal])
 
@@ -185,8 +185,9 @@ export default function Tarjetas() {
               <Dato k="Sucursal emisora" v={nombreSucursal.get(actual.sucursalId) ?? '—'} />
               <Dato k="Emitida" v={`${fechaCorta(actual.fechaEmision)} por ${actual.creadoPor || '—'}`} />
               <Dato k="Forma de pago" v={actual.formaPago ? FORMA_PAGO_LABEL[actual.formaPago] : '—'} />
+              <Dato k="Teléfono del comprador" v={actual.telefonoComprador || '—'} />
               <Dato k="Email" v={actual.email || '—'} />
-              <Dato k="WhatsApp" v={actual.telefono || '—'} />
+              <Dato k="WhatsApp del destinatario" v={actual.telefono || '—'} />
               {actual.notas && <Dato k="Notas" v={actual.notas} />}
               {actual.estado === 'USADA' && (
                 <Dato k="Canjeada" v={`${fechaHoraCorta(actual.fechaUso)} por ${actual.canjeadoPor} (${actual.sucursalCanje || '—'})`} />

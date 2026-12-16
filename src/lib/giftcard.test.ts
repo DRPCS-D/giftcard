@@ -63,6 +63,7 @@ describe('validarGiftCard', () => {
   it('acepta datos correctos', () => expect(validarGiftCard(ok)).toBeNull())
   it('rechaza monto bajo', () => expect(validarGiftCard({ ...ok, monto: '500' })).toMatch(/monto/i))
   it('rechaza email inválido', () => expect(validarGiftCard({ ...ok, email: 'x' })).toMatch(/email/i))
+  it('rechaza teléfono del comprador inválido', () => expect(validarGiftCard({ ...ok, telefonoComprador: 'abc' })).toMatch(/comprador/))
   it('exige forma de pago', () => expect(validarGiftCard({ ...ok, formaPago: '' })).toMatch(/forma de pago/))
   it('rechaza vencimiento pasado', () => expect(validarGiftCard({ ...ok, fechaVencimiento: '2000-01-01' })).toMatch(/anterior/))
 })

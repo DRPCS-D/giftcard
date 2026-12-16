@@ -21,7 +21,7 @@
  *   "GiftCards":  id | codigo | comprador | destinatario | email | telefono | monto |
  *                 mensaje | notas | fechaEmision | fechaVencimiento | estado | fechaUso |
  *                 canjeadoPor | sucursalCanje | creadoPor | sucursalId | fechaAnulacion |
- *                 anuladoPor | motivoAnulacion | formaPago
+ *                 anuladoPor | motivoAnulacion | formaPago | telefonoComprador
  *   "Sucursales": id | nombre | direccion | activo
  *   "Usuarios":   usuario | password | rol | activo | sucursales | nombre
  *
@@ -50,7 +50,8 @@ var COL_GC = {
   id: 0, codigo: 1, comprador: 2, destinatario: 3, email: 4, telefono: 5, monto: 6,
   mensaje: 7, notas: 8, fechaEmision: 9, fechaVencimiento: 10, estado: 11, fechaUso: 12,
   canjeadoPor: 13, sucursalCanje: 14, creadoPor: 15, sucursalId: 16, fechaAnulacion: 17,
-  anuladoPor: 18, motivoAnulacion: 19, formaPago: 20
+  anuladoPor: 18, motivoAnulacion: 19, formaPago: 20,
+  telefonoComprador: 21
 };
 var COL_SUC = { id: 0, nombre: 1, direccion: 2, activo: 3 };
 var COL_USR = { usuario: 0, password: 1, rol: 2, activo: 3, sucursales: 4, nombre: 5 };
@@ -278,6 +279,7 @@ function handleCrearGiftCard_(body) {
   var mensaje = limpiar_(body.mensaje, 50) || 'Con cariño de:';
   var email = limpiar_(body.email, 120);
   var telefono = limpiar_(body.telefono, 25);
+  var telefonoComprador = limpiar_(body.telefonoComprador, 25);
   var notas = limpiar_(body.notas, 50);
   var monto = Number(body.monto);
   var vencimiento = String(body.fechaVencimiento || '').trim();
@@ -286,7 +288,8 @@ function handleCrearGiftCard_(body) {
   if (!comprador) throw new Error('Falta el nombre del comprador.');
   if (!destinatario) throw new Error('Falta el nombre del destinatario.');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('El email no es válido.');
-  if (telefono && !/^[0-9+()\s-]{6,25}$/.test(telefono)) throw new Error('El teléfono no es válido.');
+  if (telefono && !/^[0-9+()\s-]{6,25}$/.test(telefono)) throw new Error('El teléfono del destinatario no es válido.');
+  if (telefonoComprador && !/^[0-9+()\s-]{6,25}$/.test(telefonoComprador)) throw new Error('El teléfono del comprador no es válido.');
   if (!isFinite(monto) || Math.floor(monto) !== monto || monto < MONTO_MINIMO || monto > MONTO_MAXIMO) {
     throw new Error('El monto debe ser un número entero entre ' + MONTO_MINIMO + ' y ' + MONTO_MAXIMO + ' Gs.');
   }
@@ -326,6 +329,7 @@ function handleCrearGiftCard_(body) {
     fila[COL_GC.anuladoPor] = '';
     fila[COL_GC.motivoAnulacion] = '';
     fila[COL_GC.formaPago] = formaPago;
+    fila[COL_GC.telefonoComprador] = telefonoComprador;
     agregarFilaTexto_(sheet, fila);
     bumpRevision_('giftcards');
   } finally {
@@ -508,7 +512,8 @@ function rowToGiftCard_(row) {
     anuladoPor: String(row[COL_GC.anuladoPor]),
     motivoAnulacion: String(row[COL_GC.motivoAnulacion]),
     // Las tarjetas anteriores a esta columna no la tienen.
-    formaPago: String(row[COL_GC.formaPago] || '')
+    formaPago: String(row[COL_GC.formaPago] || ''),
+    telefonoComprador: String(row[COL_GC.telefonoComprador] || '')
   };
 }
 
@@ -889,7 +894,7 @@ function validarSucursalesDeRol_(rol, valor) {
 var ENCABEZADOS = {
   GiftCards: ['id', 'codigo', 'comprador', 'destinatario', 'email', 'telefono', 'monto', 'mensaje', 'notas',
               'fechaEmision', 'fechaVencimiento', 'estado', 'fechaUso', 'canjeadoPor', 'sucursalCanje',
-              'creadoPor', 'sucursalId', 'fechaAnulacion', 'anuladoPor', 'motivoAnulacion', 'formaPago'],
+              'creadoPor', 'sucursalId', 'fechaAnulacion', 'anuladoPor', 'motivoAnulacion', 'formaPago', 'telefonoComprador'],
   Sucursales: ['id', 'nombre', 'direccion', 'activo'],
   Usuarios: ['usuario', 'password', 'rol', 'activo', 'sucursales', 'nombre']
 };
