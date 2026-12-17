@@ -94,8 +94,8 @@ export default function Nueva() {
           <Field label="Comprador *">
             <Input value={datos.comprador} onChange={set('comprador')} maxLength={LIMITES.comprador} required autoFocus />
           </Field>
-          <Field label="Teléfono del comprador" hint="Opcional.">
-            <Input type="tel" value={datos.telefonoComprador} onChange={set('telefonoComprador')} maxLength={25} placeholder="0981 123 456" autoComplete="off" />
+          <Field label="Teléfono del comprador *">
+            <Input type="tel" value={datos.telefonoComprador} onChange={set('telefonoComprador')} maxLength={25} placeholder="0981 123 456" autoComplete="off" required />
           </Field>
         </div>
 
@@ -111,8 +111,8 @@ export default function Nueva() {
           <Field label="Email del destinatario" hint="Opcional. Si se carga, se envía la tarjeta.">
             <Input type="email" value={datos.email} onChange={set('email')} autoComplete="off" />
           </Field>
-          <Field label="WhatsApp del destinatario" hint="Opcional. Para compartir la tarjeta.">
-            <Input type="tel" value={datos.telefono} onChange={set('telefono')} placeholder="0981 123 456" autoComplete="off" />
+          <Field label="WhatsApp del destinatario *" hint="Para compartir la tarjeta.">
+            <Input type="tel" value={datos.telefono} onChange={set('telefono')} placeholder="0981 123 456" autoComplete="off" required />
           </Field>
         </div>
 

@@ -93,7 +93,10 @@ const RE_TELEFONO = /^[0-9+()\s-]{6,25}$/
 export function validarGiftCard(d: DatosGiftCard): string | null {
   if (!d.comprador.trim()) return 'Falta el nombre del comprador.'
   if (!d.destinatario.trim()) return 'Falta el nombre del destinatario.'
-  if (d.telefonoComprador.trim() && !RE_TELEFONO.test(d.telefonoComprador.trim())) return 'El teléfono del comprador no es válido.'
+  if (!d.telefonoComprador.trim()) return 'Falta el teléfono del comprador.'
+  if (!d.telefono.trim()) return 'Falta el teléfono del destinatario.'
+  if (!RE_TELEFONO.test(d.telefono.trim())) return 'El teléfono del destinatario no es válido.'
+  if (!RE_TELEFONO.test(d.telefonoComprador.trim())) return 'El teléfono del comprador no es válido.'
   if (d.email.trim() && !RE_EMAIL.test(d.email.trim())) return 'El email no es válido.'
   const monto = Number(d.monto)
   if (!Number.isInteger(monto) || monto < MONTO_MINIMO) return `El monto mínimo es ${formatoGs(MONTO_MINIMO)}.`

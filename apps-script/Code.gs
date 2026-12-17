@@ -333,8 +333,10 @@ function handleCrearGiftCard_(body) {
   if (!comprador) throw new Error('Falta el nombre del comprador.');
   if (!destinatario) throw new Error('Falta el nombre del destinatario.');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('El email no es válido.');
-  if (telefono && !/^[0-9+()\s-]{6,25}$/.test(telefono)) throw new Error('El teléfono del destinatario no es válido.');
-  if (telefonoComprador && !/^[0-9+()\s-]{6,25}$/.test(telefonoComprador)) throw new Error('El teléfono del comprador no es válido.');
+  if (!telefonoComprador) throw new Error('Falta el teléfono del comprador.');
+  if (!telefono) throw new Error('Falta el teléfono del destinatario.');
+  if (!/^[0-9+()\s-]{6,25}$/.test(telefono)) throw new Error('El teléfono del destinatario no es válido.');
+  if (!/^[0-9+()\s-]{6,25}$/.test(telefonoComprador)) throw new Error('El teléfono del comprador no es válido.');
   if (!isFinite(monto) || Math.floor(monto) !== monto || monto < MONTO_MINIMO || monto > MONTO_MAXIMO) {
     throw new Error('El monto debe ser un número entero entre ' + MONTO_MINIMO + ' y ' + MONTO_MAXIMO + ' Gs.');
   }
