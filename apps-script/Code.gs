@@ -44,7 +44,7 @@ var MARCA = 'Gift Cards Fidelity Group';
 // Deben coincidir con src/lib/tiendas.ts.
 var TIENDAS = {
   PATACHOCA: {
-    nombre: 'Patachoca', prefijo: 'PAT', logo: 'PATACHOCA', anchoLogo: 212, altoLogo: 22, acento: '#ffffff', franja: false,
+    nombre: 'Patachoca', prefijo: 'PCH', logo: 'PATACHOCA', anchoLogo: 212, altoLogo: 22, acento: '#ffffff', franja: false,
     web: 'https://www.patachoca.com.py', whatsapp: 'https://wa.me/595984105482',
     pie: 'Tiendas Asunción y Ciudad del Este', color: '#0a6fa8', oscuro: '#221F32',
     degradado: '#0093D7 0%,#0a6fa8 60%,#221F32 130%', circulo1: '219,29,115', circulo2: '237,166,51'
@@ -751,7 +751,7 @@ function requireSucursalDe_(user, gc) {
   }
 }
 
-/** Código PAT-XXXX-XXXX o RS-XXXX-XXXX (según la tienda) sin caracteres ambiguos (I, O, 0, 1), con bytes de UUID v4 y sin repetir. */
+/** Código PCH-XXXX-XXXX o RS-XXXX-XXXX (según la tienda) sin caracteres ambiguos (I, O, 0, 1), con bytes de UUID v4 y sin repetir. */
 function generarCodigoUnico_(sheet, prefijo) {
   var existentes = {};
   var rows = sheet.getDataRange().getValues();
@@ -778,7 +778,7 @@ function generarCodigo_(prefijo) {
 
 function buscarPorCodigo_(sheet, codigo) {
   var buscado = String(codigo || '').trim().toUpperCase();
-  if (!/^(PAT|RS)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(buscado)) return null;
+  if (!/^(PCH|RS|PAT)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(buscado)) return null;
   var rows = sheet.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][COL_GC.codigo]).trim().toUpperCase() === buscado) {

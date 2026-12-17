@@ -7,7 +7,7 @@ import { formatearCodigo, codigoValido } from '@/lib/giftcard'
 /**
  * Escáner de QR con la cámara trasera. Decodifica con jsQR cuadro a cuadro
  * (no depende de BarcodeDetector, que no existe en iOS). Llama a `onCodigo`
- * una sola vez con un código PAT-XXXX-XXXX o RS-XXXX-XXXX válido.
+ * una sola vez con un código PCH-XXXX-XXXX o RS-XXXX-XXXX válido.
  */
 export function EscanerQr({ onCodigo, onCerrar }: { onCodigo: (codigo: string) => void; onCerrar: () => void }) {
   const video = useRef<HTMLVideoElement>(null)

@@ -14,7 +14,7 @@ y PWA heredados de `gestor-tareas`; funcionalidad de negocio del sistema anterio
 
 ## Funciones
 
-- Emisión con código `PAT-XXXX-XXXX` (Patachoca) o `RS-XXXX-XXXX` (Rock Sport) (aleatorio, único, sin caracteres ambiguos) y envío por email.
+- Emisión con código `PCH-XXXX-XXXX` (Patachoca) o `RS-XXXX-XXXX` (Rock Sport) (aleatorio, único, sin caracteres ambiguos) y envío por email.
 - Tarjeta visual con QR generado en el navegador: descarga **PNG** o **PDF** y compartir por **WhatsApp**
   (menú nativo del celular con la imagen; en escritorio abre `wa.me` con el texto).
 - Canje en caja escaneando el QR con la cámara o escribiendo el código.

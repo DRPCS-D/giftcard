@@ -14,6 +14,7 @@ describe('formatearCodigo', () => {
   it('da forma a los códigos de las dos tiendas', () => {
     expect(formatearCodigo('patab12cd34e')).toBe('PAT-AB12-CD34')
     expect(formatearCodigo('PAT-AB12-CD34')).toBe('PAT-AB12-CD34')
+    expect(formatearCodigo('pchab12cd34')).toBe('PCH-AB12-CD34')
     expect(formatearCodigo('rsab12cd34e')).toBe('RS-AB12-CD34')
     expect(formatearCodigo('RS-AB12-CD34')).toBe('RS-AB12-CD34')
   })
@@ -32,6 +33,7 @@ describe('codigoValido', () => {
   it('valida el formato completo', () => {
     expect(codigoValido('PAT-AB12-CD34')).toBe(true)
     expect(codigoValido('RS-AB12-CD34')).toBe(true)
+    expect(codigoValido('PCH-AB12-CD34')).toBe(true)
     expect(codigoValido('PAT-AB12-CD3')).toBe(false)
     expect(codigoValido('pat-ab12-cd34')).toBe(false)
   })

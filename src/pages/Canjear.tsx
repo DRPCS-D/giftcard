@@ -49,7 +49,7 @@ export default function Canjear() {
   function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (!codigoValido(codigo)) {
-      setError('El código debe tener el formato PAT-XXXX-XXXX o RS-XXXX-XXXX.')
+      setError('El código debe tener el formato PCH-XXXX-XXXX o RS-XXXX-XXXX.')
       return
     }
     void consultar(codigo)
@@ -97,7 +97,7 @@ export default function Canjear() {
                 setError(null)
                 setCanjeada(false)
               }}
-              placeholder="PAT-… o RS-…"
+              placeholder="PCH-… o RS-…"
               maxLength={13}
               autoCapitalize="characters"
               autoComplete="off"
