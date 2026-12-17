@@ -2,29 +2,31 @@
 
 import { TIENDAS, tiendaDe } from './tiendas'
 
-export const PREFIJO_CODIGO = 'PAT'
+/** Prefijo del código por tienda. Debe coincidir con `TIENDAS` en apps-script/Code.gs. */
+export const PREFIJOS_CODIGO = ['PAT', 'RS']
 export const MONTO_MINIMO = 150000
 export const MONTO_PASO = 1000
 export const MENSAJE_DEFECTO = 'Con mucho cariño'
 
 export const LIMITES = { comprador: 30, destinatario: 30, mensaje: 50, notas: 50 } as const
 
-const RE_CODIGO = /^PAT-[A-Z0-9]{4}-[A-Z0-9]{4}$/
+const RE_CODIGO = /^(PAT|RS)-[A-Z0-9]{4}-[A-Z0-9]{4}$/
 
 /**
- * Da forma `PAT-XXXX-XXXX` a lo que se va tipeando o escaneando. Acepta el
- * código con o sin guiones y en cualquier caja; ignora todo lo que no sea
- * letra o número.
+ * Da forma `PAT-XXXX-XXXX` o `RS-XXXX-XXXX` a lo que se va tipeando o
+ * escaneando. Acepta el código con o sin guiones y en cualquier caja. Sin el
+ * prefijo completo no lo adivina: podría ser de cualquiera de las dos tiendas.
  */
 export function formatearCodigo(entrada: string): string {
-  let limpio = entrada.toUpperCase().replace(/[^A-Z0-9]/g, '')
-  if (limpio.startsWith(PREFIJO_CODIGO)) limpio = limpio.slice(PREFIJO_CODIGO.length)
-  limpio = limpio.slice(0, 8)
-  if (limpio === '') return ''
-  const a = limpio.slice(0, 4)
-  const b = limpio.slice(4)
-  if (b) return `${PREFIJO_CODIGO}-${a}-${b}`
-  return a.length === 4 ? `${PREFIJO_CODIGO}-${a}-` : `${PREFIJO_CODIGO}-${a}`
+  const limpio = entrada.toUpperCase().replace(/[^A-Z0-9]/g, '')
+  const prefijo = PREFIJOS_CODIGO.find((p) => limpio.startsWith(p))
+  if (!prefijo) return limpio.slice(0, 8)
+  const cuerpo = limpio.slice(prefijo.length, prefijo.length + 8)
+  if (cuerpo === '') return prefijo
+  const a = cuerpo.slice(0, 4)
+  const b = cuerpo.slice(4)
+  if (b) return `${prefijo}-${a}-${b}`
+  return a.length === 4 ? `${prefijo}-${a}-` : `${prefijo}-${a}`
 }
 
 export function codigoValido(codigo: string): boolean {

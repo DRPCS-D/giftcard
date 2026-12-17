@@ -10,13 +10,18 @@ import { ComprobantePanel } from '@/components/giftcards/ComprobantePanel'
 import { TarjetaAcciones } from '@/components/giftcards/TarjetaAcciones'
 import { useAuth } from '@/hooks/useAuth'
 import { crearGiftCard } from '@/hooks/useGiftCards'
+import { useSucursales } from '@/hooks/useSucursales'
 import { FORM_VACIO, LIMITES, MENSAJE_DEFECTO, MONTO_MINIMO, MONTO_PASO, hoyISO, validarGiftCard, type DatosGiftCard } from '@/lib/giftcard'
 import { sincronizar } from '@/lib/tablas'
 import { TIENDAS, tiendaDe } from '@/lib/tiendas'
 import { FORMA_PAGO_LABEL, type FormaPago, type GiftCard } from '@/lib/tipos'
 
 export default function Nueva() {
-  const { puedeGestionar, usuario, sucursales } = useAuth()
+  const { puedeGestionar, esAdmin, usuario, sucursales } = useAuth()
+  const { data: listaSucursales } = useSucursales()
+  const propia = listaSucursales.find((s) => s.id === sucursales[0])
+  // El gerente genera solo para la tienda de su sucursal; el admin elige.
+  const tiendaFija = !esAdmin && propia ? tiendaDe(propia.tienda) : null
   const navigate = useNavigate()
   const [datos, setDatos] = useState<DatosGiftCard>(FORM_VACIO)
   const [error, setError] = useState<string | null>(null)
@@ -36,14 +41,15 @@ export default function Nueva() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
     if (enviando) return
-    const problema = validarGiftCard(datos)
+    const conTienda = tiendaFija ? { ...datos, tienda: tiendaFija } : datos
+    const problema = validarGiftCard(conTienda)
     if (problema) {
       setError(problema)
       return
     }
     setError(null)
     setEnviando(true)
-    const r = await crearGiftCard(datos)
+    const r = await crearGiftCard(conTienda)
     setEnviando(false)
     if (r.error || !('codigo' in r) || !r.codigo) {
       setError(r.error ?? 'No se pudo crear la gift card.')
@@ -58,7 +64,7 @@ export default function Nueva() {
     }
     setCreada({
       id: r.id,
-      tienda: tiendaDe(datos.tienda),
+      tienda: tiendaDe(conTienda.tienda),
       codigo: r.codigo,
       comprador: datos.comprador.trim(),
       telefonoComprador: datos.telefonoComprador.trim(),
@@ -76,7 +82,7 @@ export default function Nueva() {
       sucursalCanje: '',
       // Mismo criterio que el servidor: usuario y sucursal de la sesión.
       creadoPor: usuario ?? '',
-      sucursalId: sucursales[0] ?? '',
+      sucursalId: propia && tiendaDe(propia.tienda) === tiendaDe(conTienda.tienda) ? propia.id : '',
       fechaAnulacion: '',
       anuladoPor: '',
       motivoAnulacion: '',
@@ -92,20 +98,26 @@ export default function Nueva() {
       </div>
 
       <form onSubmit={onSubmit} className="space-y-4 rounded-lg border border-border bg-card p-5 shadow-xs">
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-medium text-foreground">Tienda *</legend>
-          <div className="grid grid-cols-2 gap-2">
-            {Object.entries(TIENDAS).map(([valor, marca]) => (
-              <label
-                key={valor}
-                className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-input px-3 py-2.5 text-sm font-medium has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary"
-              >
-                <input type="radio" name="tienda" value={valor} checked={datos.tienda === valor} onChange={set('tienda')} required className="accent-primary" />
-                {marca.nombre}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {esAdmin ? (
+          <fieldset>
+            <legend className="mb-1.5 text-sm font-medium text-foreground">Tienda *</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {Object.entries(TIENDAS).map(([valor, marca]) => (
+                <label
+                  key={valor}
+                  className="flex cursor-pointer items-center justify-center gap-2 rounded-md border border-input px-3 py-2.5 text-sm font-medium has-checked:border-primary has-checked:bg-primary/10 has-checked:text-primary"
+                >
+                  <input type="radio" name="tienda" value={valor} checked={datos.tienda === valor} onChange={set('tienda')} required className="accent-primary" />
+                  {marca.nombre}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <p className="rounded-md bg-primary/10 px-3 py-2.5 text-sm font-medium text-primary">
+            Tienda: {tiendaFija ? TIENDAS[tiendaFija].nombre : 'cargando tu sucursal…'}
+          </p>
+        )}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label="Comprador *">

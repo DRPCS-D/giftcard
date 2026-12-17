@@ -11,22 +11,27 @@ import {
 } from './giftcard'
 
 describe('formatearCodigo', () => {
-  it('da forma PAT-XXXX-XXXX', () => {
+  it('da forma a los códigos de las dos tiendas', () => {
     expect(formatearCodigo('patab12cd34e')).toBe('PAT-AB12-CD34')
-    expect(formatearCodigo('ab12cd34')).toBe('PAT-AB12-CD34')
     expect(formatearCodigo('PAT-AB12-CD34')).toBe('PAT-AB12-CD34')
+    expect(formatearCodigo('rsab12cd34e')).toBe('RS-AB12-CD34')
+    expect(formatearCodigo('RS-AB12-CD34')).toBe('RS-AB12-CD34')
   })
   it('formatea de forma incremental', () => {
     expect(formatearCodigo('')).toBe('')
-    expect(formatearCodigo('ab')).toBe('PAT-AB')
-    expect(formatearCodigo('ab12')).toBe('PAT-AB12-')
-    expect(formatearCodigo('ab12c')).toBe('PAT-AB12-C')
+    expect(formatearCodigo('r')).toBe('R')
+    expect(formatearCodigo('rs')).toBe('RS')
+    expect(formatearCodigo('pat')).toBe('PAT')
+    expect(formatearCodigo('patab')).toBe('PAT-AB')
+    expect(formatearCodigo('rsab12')).toBe('RS-AB12-')
+    expect(formatearCodigo('rsab12c')).toBe('RS-AB12-C')
   })
 })
 
 describe('codigoValido', () => {
   it('valida el formato completo', () => {
     expect(codigoValido('PAT-AB12-CD34')).toBe(true)
+    expect(codigoValido('RS-AB12-CD34')).toBe(true)
     expect(codigoValido('PAT-AB12-CD3')).toBe(false)
     expect(codigoValido('pat-ab12-cd34')).toBe(false)
   })

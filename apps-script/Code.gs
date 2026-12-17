@@ -44,13 +44,13 @@ var MARCA = 'Gift Cards Fidelity Group';
 // Deben coincidir con src/lib/tiendas.ts.
 var TIENDAS = {
   PATACHOCA: {
-    nombre: 'Patachoca', logo: 'PATACHOCA', anchoLogo: 212, altoLogo: 22, acento: '#ffffff', franja: false,
+    nombre: 'Patachoca', prefijo: 'PAT', logo: 'PATACHOCA', anchoLogo: 212, altoLogo: 22, acento: '#ffffff', franja: false,
     web: 'https://www.patachoca.com.py', whatsapp: 'https://wa.me/595984105482',
     pie: 'Tiendas Asunción y Ciudad del Este', color: '#0a6fa8', oscuro: '#221F32',
     degradado: '#0093D7 0%,#0a6fa8 60%,#221F32 130%', circulo1: '219,29,115', circulo2: '237,166,51'
   },
   ROCKSPORT: {
-    nombre: 'Rock Sport', logo: 'ROCKSPORT', anchoLogo: 200, altoLogo: 30, acento: '#FFE500', franja: true,
+    nombre: 'Rock Sport', prefijo: 'RS', logo: 'ROCKSPORT', anchoLogo: 200, altoLogo: 30, acento: '#FFE500', franja: true,
     web: '', whatsapp: '', pie: 'Tiendas en Ciudad del Este', color: '#131313', oscuro: '#131313',
     degradado: '#131313 0%,#131313 100%', circulo1: '255,229,0', circulo2: '255,229,0',
     redes: [
@@ -570,8 +570,14 @@ function handleCrearGiftCard_(body) {
   if (vencimiento < hoyISO_()) throw new Error('La fecha de vencimiento no puede ser anterior a hoy.');
   if (FORMAS_PAGO.indexOf(formaPago) === -1) throw new Error('Elige la forma de pago.');
 
-  // El gerente emite siempre en su sucursal; el admin, en la suya si tiene (si no, queda sin sucursal).
-  var sucursalId = user.sucursales.length ? user.sucursales[0] : '';
+  // El gerente emite solo en su sucursal y para la tienda de ella. El admin emite para
+  // cualquiera; queda con su sucursal solo si es de la misma tienda.
+  var propia = user.sucursales.length ? filaPorId_(getSheet_(SHEET_SUCURSALES), COL_SUC.id, user.sucursales[0]) : null;
+  var tiendaPropia = propia ? rowToSucursal_(propia.valores).tienda : '';
+  if (user.rol === 'gerente' && tiendaPropia !== tienda) {
+    throw new Error('Solo podés generar gift cards de la tienda de tu sucursal.');
+  }
+  var sucursalId = tiendaPropia === tienda ? user.sucursales[0] : '';
 
   var sheet = getSheet_(SHEET_GIFTCARDS);
   var id = Utilities.getUuid();
@@ -579,7 +585,7 @@ function handleCrearGiftCard_(body) {
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
-    codigo = generarCodigoUnico_(sheet);
+    codigo = generarCodigoUnico_(sheet, TIENDAS[tienda].prefijo);
     var fila = [];
     fila[COL_GC.id] = id;
     fila[COL_GC.codigo] = codigo;
@@ -726,12 +732,11 @@ function handleReenviarEmail_(body) {
 
 /**
  * Cada tarjeta se canjea solo en sucursales de su tienda. Devuelve el motivo del
- * rechazo, o '' si puede. El admin sin sucursal asignada puede canjear cualquiera.
+ * rechazo, o '' si puede. El admin puede canjear cualquiera.
  */
 function bloqueoDeTienda_(user, gc) {
-  if (!user.sucursales.length) {
-    return user.rol === 'admin' ? '' : 'Tu usuario no tiene una sucursal asignada.';
-  }
+  if (user.rol === 'admin') return '';
+  if (!user.sucursales.length) return 'Tu usuario no tiene una sucursal asignada.';
   var encontrada = filaPorId_(getSheet_(SHEET_SUCURSALES), COL_SUC.id, user.sucursales[0]);
   if (!encontrada) return 'Tu sucursal ya no existe.';
   if (rowToSucursal_(encontrada.valores).tienda === gc.tienda) return '';
@@ -746,20 +751,20 @@ function requireSucursalDe_(user, gc) {
   }
 }
 
-/** Código PAT-XXXX-XXXX sin caracteres ambiguos (I, O, 0, 1), con bytes de UUID v4 y sin repetir. */
-function generarCodigoUnico_(sheet) {
+/** Código PAT-XXXX-XXXX o RS-XXXX-XXXX (según la tienda) sin caracteres ambiguos (I, O, 0, 1), con bytes de UUID v4 y sin repetir. */
+function generarCodigoUnico_(sheet, prefijo) {
   var existentes = {};
   var rows = sheet.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) existentes[String(rows[i][COL_GC.codigo]).trim()] = true;
 
   for (var intento = 0; intento < 20; intento++) {
-    var codigo = generarCodigo_();
+    var codigo = generarCodigo_(prefijo);
     if (!existentes[codigo]) return codigo;
   }
   throw new Error('No se pudo generar un código único. Intenta de nuevo.');
 }
 
-function generarCodigo_() {
+function generarCodigo_(prefijo) {
   var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // 32 símbolos: 256 % 32 == 0, sin sesgo
   // Dos UUID v4 sin guiones; se descartan los nibbles fijos de versión/variante.
   var hex = (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '');
@@ -768,12 +773,12 @@ function generarCodigo_() {
   for (var i = 0; i < 8; i++) {
     out += chars.charAt(parseInt(aleatorio.substr(i * 2, 2), 16) % 32);
   }
-  return 'PAT-' + out.slice(0, 4) + '-' + out.slice(4);
+  return prefijo + '-' + out.slice(0, 4) + '-' + out.slice(4);
 }
 
 function buscarPorCodigo_(sheet, codigo) {
   var buscado = String(codigo || '').trim().toUpperCase();
-  if (!/^PAT-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(buscado)) return null;
+  if (!/^(PAT|RS)-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(buscado)) return null;
   var rows = sheet.getDataRange().getValues();
   for (var i = 1; i < rows.length; i++) {
     if (String(rows[i][COL_GC.codigo]).trim().toUpperCase() === buscado) {
