@@ -105,7 +105,7 @@ export default function Tarjetas() {
                   <th className="px-4 py-2.5 font-medium">Comprador</th>
                   <th className="px-4 py-2.5 font-medium">Sucursal</th>
                   <th className="px-4 py-2.5 text-right font-medium">Monto</th>
-                  <th className="px-4 py-2.5 font-medium">Vence</th>
+                  <th className="px-4 py-2.5 font-medium">Emitida</th>
                   <th className="px-4 py-2.5 font-medium">Estado</th>
                   <th className="px-4 py-2.5">
                     <span className="sr-only">Comprobante</span>
@@ -131,7 +131,7 @@ export default function Tarjetas() {
                     <td className="px-4 py-2.5 text-muted-foreground">{g.comprador}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{nombreSucursal.get(g.sucursalId) ?? '—'}</td>
                     <td className="tabular px-4 py-2.5 text-right text-foreground">{formatoGs(g.monto)}</td>
-                    <td className="tabular px-4 py-2.5 text-muted-foreground">{fechaCorta(g.fechaVencimiento)}</td>
+                    <td className="tabular px-4 py-2.5 text-muted-foreground">{fechaCorta(g.fechaEmision)}</td>
                     <td className="px-4 py-2.5">
                       <BadgeEstado estado={g.estado} />
                     </td>
