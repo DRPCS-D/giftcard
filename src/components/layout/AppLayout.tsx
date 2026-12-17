@@ -41,11 +41,8 @@ export default function AppLayout() {
       <header className="sticky top-0 z-40 border-b border-border bg-card/85 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-4 px-4 sm:px-6">
           <span className="flex min-w-0 items-center gap-2">
-            <img src="/logo.png" alt="Patachoca" className="h-5 w-auto shrink-0 dark:hidden" />
-            <img src="/logo-blanco.png" alt="" className="hidden h-5 w-auto shrink-0 dark:block" />
-            <span className="hidden truncate rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-primary sm:inline">
-              Gift Card
-            </span>
+            <img src="/logo.svg" alt="" className="size-7 shrink-0 rounded-md" />
+            <span className="truncate text-sm font-semibold text-foreground">Gift Cards</span>
           </span>
 
           <nav className="ml-2 hidden items-center gap-1 sm:flex">

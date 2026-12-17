@@ -21,7 +21,7 @@
  *   "GiftCards":  id | codigo | comprador | destinatario | email | telefono | monto |
  *                 mensaje | notas | fechaEmision | fechaVencimiento | estado | fechaUso |
  *                 canjeadoPor | sucursalCanje | creadoPor | sucursalId | fechaAnulacion |
- *                 anuladoPor | motivoAnulacion | formaPago | telefonoComprador
+ *                 anuladoPor | motivoAnulacion | formaPago | telefonoComprador | tienda
  *   "Sucursales": id | nombre | direccion | activo
  *   "Usuarios":   usuario | password | rol | activo | sucursales | nombre
  *
@@ -40,7 +40,21 @@ var SHEET_GIFTCARDS = 'GiftCards';
 var SHEET_SUCURSALES = 'Sucursales';
 var SHEET_USUARIOS = 'Usuarios';
 
-var MARCA = 'Gift Card Patachoca';
+var MARCA = 'Gift Cards Fidelity Group';
+// Deben coincidir con src/lib/tiendas.ts. El diseño de Rock Sport es provisorio.
+var TIENDAS = {
+  PATACHOCA: {
+    nombre: 'Patachoca', conLogo: true,
+    web: 'https://www.patachoca.com.py', whatsapp: 'https://wa.me/595984105482',
+    pie: 'Tiendas Asunción y Ciudad del Este', color: '#0a6fa8', oscuro: '#221F32',
+    degradado: '#0093D7 0%,#0a6fa8 60%,#221F32 130%', circulo1: '219,29,115', circulo2: '237,166,51'
+  },
+  ROCKSPORT: {
+    nombre: 'Rock Sport', conLogo: false,
+    web: '', whatsapp: '', pie: 'Rock Sport', color: '#2b2b2b', oscuro: '#111111',
+    degradado: '#111111 0%,#2b2b2b 60%,#7a0f14 130%', circulo1: '215,25,32', circulo2: '255,255,255'
+  }
+};
 // public/logo-blanco.png incrustado: el email no depende de descargar el logo de otro sitio.
 var LOGO_BLANCO_BASE64 =
   'iVBORw0KGgoAAAANSUhEUgAAAfQAAAA0CAYAAAB8ScqKAAAMlUlEQVR4nO2djZHbthLH4RsXQDeQURp4kRtIdA3ESgM5qQHfXQPx' +
@@ -87,8 +101,6 @@ var LOGO_BLANCO_BASE64 =
   'b46yy9iQN7DF6pDRpiFnf3La1LTN5hYZIfts0wvNBkZ8IepByHvV+j3G+NIlzCioXJQZrBw+XvU1Mho/yn1dBD2EeNqIu6ugT1HE' +
   'CYIgCCIoYwQ9lrjbCDqJOEEQBEFEEPSQ4r5FBJ1EnCAIgiASCrqKjwj3kVPiNJ1OEARBEJkEXUWmFYyRfo/WxAmCIIiqSSnoocWd' +
   'RJwgCIIgMgu6r7iTiBMEQRBEoYI+JO4k4gRBEATBzPwXz7JND+zxrR0AAAAASUVORK5CYII=';
-var WEB_URL = 'https://www.patachoca.com.py';
-var WHATSAPP_URL = 'https://wa.me/595984105482';
 
 // Índices de columnas (0-based).
 var COL_GC = {
@@ -96,7 +108,7 @@ var COL_GC = {
   mensaje: 7, notas: 8, fechaEmision: 9, fechaVencimiento: 10, estado: 11, fechaUso: 12,
   canjeadoPor: 13, sucursalCanje: 14, creadoPor: 15, sucursalId: 16, fechaAnulacion: 17,
   anuladoPor: 18, motivoAnulacion: 19, formaPago: 20,
-  telefonoComprador: 21
+  telefonoComprador: 21, tienda: 22
 };
 var COL_SUC = { id: 0, nombre: 1, direccion: 2, activo: 3 };
 var COL_USR = { usuario: 0, password: 1, rol: 2, activo: 3, sucursales: 4, nombre: 5 };
@@ -319,6 +331,7 @@ function handleListarGiftCards_(body) {
 function handleCrearGiftCard_(body) {
   var user = requireGestion_(body);
 
+  var tienda = String(body.tienda || '').trim().toUpperCase();
   var comprador = limpiar_(body.comprador, 30);
   var destinatario = limpiar_(body.destinatario, 30);
   var mensaje = limpiar_(body.mensaje, 50) || 'Con mucho cariño';
@@ -330,6 +343,7 @@ function handleCrearGiftCard_(body) {
   var vencimiento = String(body.fechaVencimiento || '').trim();
   var formaPago = String(body.formaPago || '').trim().toUpperCase();
 
+  if (!TIENDAS.hasOwnProperty(tienda)) throw new Error('Elegí para qué tienda es.');
   if (!comprador) throw new Error('Falta el nombre del comprador.');
   if (!destinatario) throw new Error('Falta el nombre del destinatario.');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('El email no es válido.');
@@ -377,6 +391,7 @@ function handleCrearGiftCard_(body) {
     fila[COL_GC.motivoAnulacion] = '';
     fila[COL_GC.formaPago] = formaPago;
     fila[COL_GC.telefonoComprador] = telefonoComprador;
+    fila[COL_GC.tienda] = tienda;
     agregarFilaTexto_(sheet, fila);
     bumpRevision_('giftcards');
   } finally {
@@ -390,7 +405,7 @@ function handleCrearGiftCard_(body) {
   if (email) {
     try {
       enviarEmailGiftCard_({
-        codigo: codigo, comprador: comprador, destinatario: destinatario, email: email,
+        tienda: tienda, codigo: codigo, comprador: comprador, destinatario: destinatario, email: email,
         monto: monto, mensaje: mensaje, notas: notas, fechaVencimiento: vencimiento
       });
       emailEnviado = true;
@@ -412,6 +427,7 @@ function handleVerificarGiftCard_(body) {
     ok: true,
     encontrada: true,
     estado: gc.estado,
+    tienda: gc.tienda,
     codigo: gc.codigo,
     comprador: gc.comprador,
     destinatario: gc.destinatario,
@@ -560,7 +576,9 @@ function rowToGiftCard_(row) {
     motivoAnulacion: String(row[COL_GC.motivoAnulacion]),
     // Las tarjetas anteriores a esta columna no la tienen.
     formaPago: String(row[COL_GC.formaPago] || ''),
-    telefonoComprador: String(row[COL_GC.telefonoComprador] || '')
+    telefonoComprador: String(row[COL_GC.telefonoComprador] || ''),
+    // Las tarjetas anteriores a elegir tienda son de Patachoca.
+    tienda: String(row[COL_GC.tienda] || '') === 'ROCKSPORT' ? 'ROCKSPORT' : 'PATACHOCA'
   };
 }
 
@@ -588,9 +606,9 @@ function descargarBlob_(url, nombre) {
 }
 
 function enviarEmailGiftCard_(gc) {
-  var imagenes = {
-    logo: Utilities.newBlob(Utilities.base64Decode(LOGO_BLANCO_BASE64), 'image/png', 'logo.png')
-  };
+  var marca = TIENDAS[gc.tienda];
+  var imagenes = {};
+  if (marca.conLogo) imagenes.logo = Utilities.newBlob(Utilities.base64Decode(LOGO_BLANCO_BASE64), 'image/png', 'logo.png');
   var qr = null;
   try {
     qr = descargarBlob_('https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=4&data=' + encodeURIComponent(gc.codigo), 'qr.png');
@@ -599,9 +617,9 @@ function enviarEmailGiftCard_(gc) {
 
   MailApp.sendEmail(
     gc.email,
-    gc.comprador + ' te regaló una Gift Card Patachoca',
-    'Tu Gift Card Patachoca: código ' + gc.codigo + ' por ' + formatoGs_(gc.monto) + ' Gs, válida hasta el ' + fechaCorta_(gc.fechaVencimiento) + '.',
-    { htmlBody: htmlEmailGiftCard_(gc, !!qr), name: MARCA, inlineImages: imagenes }
+    gc.comprador + ' te regaló una Gift Card ' + marca.nombre,
+    'Tu Gift Card ' + marca.nombre + ': código ' + gc.codigo + ' por ' + formatoGs_(gc.monto) + ' Gs, válida hasta el ' + fechaCorta_(gc.fechaVencimiento) + '.',
+    { htmlBody: htmlEmailGiftCard_(gc, !!qr), name: 'Gift Card ' + marca.nombre, inlineImages: imagenes }
   );
 }
 
@@ -610,19 +628,22 @@ function enviarEmailGiftCard_(gc) {
  * tablas porque los clientes de correo no respetan flex ni posiciones absolutas.
  */
 function htmlEmailGiftCard_(gc, conQr) {
+  var marca = TIENDAS[gc.tienda];
   var titulos = "font-family:Poppins,'Trebuchet MS',Arial,sans-serif;";
   var rotulo = 'font-size:11px;letter-spacing:1px;text-transform:uppercase;opacity:.75;';
-  var fondo = 'background-color:#0a6fa8;' +
+  var fondo = 'background-color:' + marca.color + ';' +
     'background-image:radial-gradient(circle at 100% 0%,rgba(255,255,255,.08) 110px,rgba(255,255,255,0) 111px),' +
-    'radial-gradient(circle at 4% 104%,rgba(219,29,115,.28) 100px,rgba(219,29,115,0) 101px),' +
-    'radial-gradient(circle at 66% 108%,rgba(237,166,51,.28) 56px,rgba(237,166,51,0) 57px),' +
-    'linear-gradient(135deg,#0093D7 0%,#0a6fa8 60%,#221F32 130%);';
+    'radial-gradient(circle at 4% 104%,rgba(' + marca.circulo1 + ',.28) 100px,rgba(' + marca.circulo1 + ',0) 101px),' +
+    'radial-gradient(circle at 66% 108%,rgba(' + marca.circulo2 + ',.2) 56px,rgba(' + marca.circulo2 + ',0) 57px),' +
+    'linear-gradient(135deg,' + marca.degradado + ');';
 
   var tarjeta =
     '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="' + fondo + 'border-radius:22px;color:#ffffff">' +
     '<tr><td class="gc" style="padding:24px 26px 22px">' +
       '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>' +
-        '<td style="vertical-align:middle"><img class="gc-logo" src="cid:logo" alt="PATACHOCA" width="212" height="22" style="display:block;color:#ffffff"></td>' +
+        (marca.conLogo
+          ? '<td style="vertical-align:middle"><img class="gc-logo" src="cid:logo" alt="PATACHOCA" width="212" height="22" style="display:block;color:#ffffff"></td>'
+          : '<td style="vertical-align:middle;' + titulos + 'font-weight:700;font-size:20px;letter-spacing:3px;text-transform:uppercase">' + marca.nombre + '</td>') +
         '<td align="right" style="vertical-align:middle">' +
           '<span style="' + titulos + 'display:inline-block;font-weight:600;font-size:11px;letter-spacing:2px;text-transform:uppercase;white-space:nowrap;background-color:rgba(255,255,255,.18);border-radius:999px;padding:5px 12px">Gift Card</span>' +
         '</td>' +
@@ -665,13 +686,15 @@ function htmlEmailGiftCard_(gc, conQr) {
     '<div style="background:#f0f4f8;padding:24px 10px;font-family:Rubik,Arial,Helvetica,sans-serif">' +
     '<div style="max-width:600px;margin:0 auto">' +
       '<p style="margin:0 0 6px;font-size:18px;color:#221F32">¡Hola, <strong>' + esc_(gc.destinatario) + '</strong>!</p>' +
-      '<p style="margin:0 0 18px;color:#555555;font-size:15px">' + esc_(gc.comprador) + ' te regaló una Gift Card Patachoca.</p>' +
+      '<p style="margin:0 0 18px;color:#555555;font-size:15px">' + esc_(gc.comprador) + ' te regaló una Gift Card ' + marca.nombre + '.</p>' +
       tarjeta +
-      '<p style="margin:20px 0;color:#555555;font-size:14px;text-align:center">Canjeala en cualquier sucursal Patachoca mostrando el código QR o el código.</p>' +
-      '<div style="background:#221F32;border-radius:14px;color:#cbd5e0;padding:16px 20px;text-align:center;font-size:12px;line-height:1.7">' +
-        '<a href="' + WEB_URL + '" style="color:#ffffff;text-decoration:none">www.patachoca.com.py</a> · ' +
-        '<a href="' + WHATSAPP_URL + '" style="color:#ffffff;text-decoration:none">WhatsApp</a><br>' +
-        'Tiendas Asunción y Ciudad del Este' +
+      '<p style="margin:20px 0;color:#555555;font-size:14px;text-align:center">Canjeala en cualquier sucursal ' + marca.nombre + ' mostrando el código QR o el código.</p>' +
+      '<div style="background:' + marca.oscuro + ';border-radius:14px;color:#cbd5e0;padding:16px 20px;text-align:center;font-size:12px;line-height:1.7">' +
+        (marca.web
+          ? '<a href="' + marca.web + '" style="color:#ffffff;text-decoration:none">' + marca.web.replace('https://', '') + '</a> · ' +
+            '<a href="' + marca.whatsapp + '" style="color:#ffffff;text-decoration:none">WhatsApp</a><br>'
+          : '') +
+        marca.pie +
       '</div>' +
     '</div></div>';
 }
@@ -995,7 +1018,7 @@ function validarSucursalesDeRol_(rol, valor) {
 var ENCABEZADOS = {
   GiftCards: ['id', 'codigo', 'comprador', 'destinatario', 'email', 'telefono', 'monto', 'mensaje', 'notas',
               'fechaEmision', 'fechaVencimiento', 'estado', 'fechaUso', 'canjeadoPor', 'sucursalCanje',
-              'creadoPor', 'sucursalId', 'fechaAnulacion', 'anuladoPor', 'motivoAnulacion', 'formaPago', 'telefonoComprador'],
+              'creadoPor', 'sucursalId', 'fechaAnulacion', 'anuladoPor', 'motivoAnulacion', 'formaPago', 'telefonoComprador', 'tienda'],
   Sucursales: ['id', 'nombre', 'direccion', 'activo'],
   Usuarios: ['usuario', 'password', 'rol', 'activo', 'sucursales', 'nombre']
 };

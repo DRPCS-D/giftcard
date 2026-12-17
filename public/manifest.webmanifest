@@ -1,12 +1,12 @@
 {
-  "name": "Gift Card Patachoca",
-  "short_name": "Gift Card",
-  "description": "Emisión, envío y canje de Gift Cards Patachoca.",
+  "name": "Gift Cards Fidelity Group",
+  "short_name": "Gift Cards",
+  "description": "Emisión, envío y canje de Gift Cards de Fidelity Group.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#0093D7",
-  "theme_color": "#0093D7",
+  "background_color": "#2B4193",
+  "theme_color": "#2B4193",
   "icons": [
     {
       "src": "/icons/icon-192.png",

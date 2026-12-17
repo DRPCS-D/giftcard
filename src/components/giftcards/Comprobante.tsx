@@ -1,6 +1,7 @@
 import type { CSSProperties, Ref } from 'react'
 import type { FormatoComprobante } from '@/lib/exportar'
 import { fechaCorta, formatoGs, ocultarCodigo } from '@/lib/giftcard'
+import { TIENDAS, tiendaDe } from '@/lib/tiendas'
 import { FORMA_PAGO_LABEL, type GiftCard, type Sucursal } from '@/lib/tipos'
 
 /**
@@ -22,6 +23,7 @@ export function Comprobante({
   const ticket = formato === 'ticket'
   const raya: CSSProperties = { borderTop: '1px dashed #000', margin: '10px 0' }
   const anulada = gc.estado === 'ANULADA'
+  const marca = TIENDAS[tiendaDe(gc.tienda)]
 
   return (
     <div
@@ -40,7 +42,11 @@ export function Comprobante({
       }}
     >
       <div style={{ textAlign: 'center' }}>
-        <img src={`${window.location.origin}/logo.png`} alt="Patachoca" style={{ height: ticket ? 28 : 40 }} />
+        {marca.logo ? (
+          <img src={`${window.location.origin}${marca.logo}`} alt={marca.nombre} style={{ height: ticket ? 28 : 40 }} />
+        ) : (
+          <div style={{ fontSize: ticket ? 20 : 28, fontWeight: 'bold', textTransform: 'uppercase' }}>{marca.nombre}</div>
+        )}
         {sucursal && (
           <div style={{ marginTop: 4 }}>
             Sucursal {sucursal.nombre}
@@ -80,7 +86,7 @@ export function Comprobante({
       <div style={{ textAlign: 'center', fontSize: ticket ? 10 : 12 }}>
         Documento no válido como factura.
         <br />
-        www.patachoca.com.py
+        {marca.web}
       </div>
     </div>
   )

@@ -1,4 +1,4 @@
-# Gift Card Patachoca
+# Gift Cards · Fidelity Group
 
 PWA para emitir, enviar y canjear gift cards de Patachoca. Frontend en React + Vite + Tailwind v4
 (desplegado en Vercel) y backend en Google Apps Script sobre Google Sheets. Estructura, diseño, usuarios
@@ -68,5 +68,5 @@ npm run build
 
 - Cada release: sube `version` en `package.json` (el service worker usa esa versión para renovar su caché).
 - La cámara del escáner requiere HTTPS (Vercel) o `localhost`.
-- Los íconos de la PWA usan una «P» provisoria sobre el azul de marca: reemplaza `public/icons/*` y
-  `public/favicon.svg` con el isotipo oficial cuando lo tengas.
+- El panel usa la marca Fidelity Group (como `gestor-tareas`); la tarjeta, el comprobante y el email
+  cambian según la tienda (`src/lib/tiendas.ts` y `TIENDAS` en `Code.gs`).

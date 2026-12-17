@@ -23,6 +23,8 @@ export const ESTADO_LABEL: Record<EstadoGiftCard, string> = {
   ANULADA: 'Anulada',
 }
 
+import type { Tienda } from './tiendas'
+
 export type FormaPago = 'EFECTIVO' | 'DEBITO' | 'CREDITO' | 'TRANSFERENCIA' | 'QR'
 
 /** Coincide con `FORMAS_PAGO` en apps-script/Code.gs. */
@@ -36,6 +38,7 @@ export const FORMA_PAGO_LABEL: Record<FormaPago, string> = {
 
 export interface GiftCard {
   id: string
+  tienda: Tienda
   codigo: string
   comprador: string
   /** Vacío si no se cargó. */
@@ -68,6 +71,7 @@ export interface GiftCard {
 /** Resultado de consultar un código en caja (`verificarGiftCard`). */
 export interface ResultadoVerificacion {
   encontrada: boolean
+  tienda?: Tienda
   estado?: EstadoGiftCard
   codigo?: string
   comprador?: string

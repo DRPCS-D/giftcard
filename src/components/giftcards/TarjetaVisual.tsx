@@ -1,8 +1,10 @@
 import QRCode from 'qrcode'
 import { forwardRef, useEffect, useState } from 'react'
 import { fechaCorta, formatoGs } from '@/lib/giftcard'
+import { TIENDAS, tiendaDe } from '@/lib/tiendas'
 
 export interface DatosTarjeta {
+  tienda?: string
   codigo: string
   destinatario: string
   mensaje: string
@@ -38,6 +40,7 @@ export const TarjetaVisual = forwardRef<HTMLDivElement, { datos: DatosTarjeta }>
   ref,
 ) {
   const qr = useQr(datos.codigo)
+  const marca = TIENDAS[tiendaDe(datos.tienda)]
   return (
     <div
       ref={ref}
@@ -49,17 +52,23 @@ export const TarjetaVisual = forwardRef<HTMLDivElement, { datos: DatosTarjeta }>
         borderRadius: 24,
         color: '#fff',
         fontFamily: 'Rubik, system-ui, sans-serif',
-        background: 'linear-gradient(135deg, #0093D7 0%, #0a6fa8 60%, #221F32 130%)',
+        background: marca.fondo,
         boxSizing: 'border-box',
         padding: 28,
       }}
     >
       <div style={{ position: 'absolute', right: -70, top: -70, width: 240, height: 240, borderRadius: '50%', background: 'rgba(255,255,255,0.08)' }} />
-      <div style={{ position: 'absolute', left: -50, bottom: -90, width: 220, height: 220, borderRadius: '50%', background: 'rgba(219,29,115,0.22)' }} />
-      <div style={{ position: 'absolute', right: 150, bottom: -60, width: 120, height: 120, borderRadius: '50%', background: 'rgba(237,166,51,0.22)' }} />
+      <div style={{ position: 'absolute', left: -50, bottom: -90, width: 220, height: 220, borderRadius: '50%', background: marca.circulos[0] }} />
+      <div style={{ position: 'absolute', right: 150, bottom: -60, width: 120, height: 120, borderRadius: '50%', background: marca.circulos[1] }} />
 
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <img src="/logo-blanco.png" alt="Patachoca" style={{ height: 24, width: 'auto' }} />
+        {marca.logoBlanco ? (
+          <img src={marca.logoBlanco} alt={marca.nombre} style={{ height: 24, width: 'auto' }} />
+        ) : (
+          <span style={{ fontFamily: 'Poppins, Rubik, sans-serif', fontWeight: 700, fontSize: 22, letterSpacing: 3, textTransform: 'uppercase' }}>
+            {marca.nombre}
+          </span>
+        )}
         <span
           style={{
             fontFamily: 'Poppins, Rubik, sans-serif',

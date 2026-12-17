@@ -44,6 +44,7 @@ export function TarjetaAcciones({ gc, puedeReenviar }: { gc: GiftCard; puedeReen
         <TarjetaVisual
           ref={nodo}
           datos={{
+            tienda: gc.tienda,
             codigo: gc.codigo,
             destinatario: gc.destinatario,
             mensaje: gc.mensaje,

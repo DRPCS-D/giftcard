@@ -43,9 +43,9 @@ export default function Login() {
 
       <div className="relative z-10 w-full max-w-sm">
         <div className="mb-7 text-center">
-          <img src="/logo.png" alt="Patachoca" className="mx-auto mb-4 h-8 w-auto dark:hidden" />
-          <img src="/logo-blanco.png" alt="Patachoca" className="mx-auto mb-4 hidden h-8 w-auto dark:block" />
-          <h1 className="font-display text-lg font-semibold text-foreground">Gift Card</h1>
+          <img src="/logo-completo.svg" alt="Fidelity Group" className="mx-auto mb-4 h-10 w-auto dark:hidden" />
+          <img src="/logo-completo-oscuro.svg" alt="Fidelity Group" className="mx-auto mb-4 hidden h-10 w-auto dark:block" />
+          <h1 className="text-lg font-semibold text-foreground">Gift Cards</h1>
           <p className="mt-1 text-sm text-muted-foreground">Ingresa con tu cuenta</p>
         </div>
 

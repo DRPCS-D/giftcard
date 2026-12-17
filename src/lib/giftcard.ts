@@ -1,5 +1,7 @@
 /** Utilidades puras del dominio gift card (códigos, montos, validación). */
 
+import { TIENDAS, tiendaDe } from './tiendas'
+
 export const PREFIJO_CODIGO = 'PAT'
 export const MONTO_MINIMO = 150000
 export const MONTO_PASO = 1000
@@ -61,6 +63,7 @@ export function fechaHoraCorta(iso: string | null | undefined): string {
 }
 
 export interface DatosGiftCard {
+  tienda: string
   comprador: string
   telefonoComprador: string
   destinatario: string
@@ -74,6 +77,7 @@ export interface DatosGiftCard {
 }
 
 export const FORM_VACIO: DatosGiftCard = {
+  tienda: '',
   comprador: '',
   telefonoComprador: '',
   destinatario: '',
@@ -91,6 +95,7 @@ const RE_TELEFONO = /^[0-9+()\s-]{6,25}$/
 
 /** Mensaje del primer problema del formulario, o null si está todo bien. */
 export function validarGiftCard(d: DatosGiftCard): string | null {
+  if (!d.tienda) return 'Elegí para qué tienda es.'
   if (!d.comprador.trim()) return 'Falta el nombre del comprador.'
   if (!d.destinatario.trim()) return 'Falta el nombre del destinatario.'
   if (!d.telefonoComprador.trim()) return 'Falta el teléfono del comprador.'
@@ -114,17 +119,19 @@ export function telefonoWhatsApp(telefono: string): string {
 }
 
 export function textoCompartir(g: {
+  tienda?: string
   destinatario: string
   comprador: string
   monto: number
   codigo: string
   fechaVencimiento: string
 }): string {
+  const marca = TIENDAS[tiendaDe(g.tienda)].nombre
   return [
-    `🎁 ¡${g.destinatario}, ${g.comprador} te regaló una Gift Card Patachoca!`,
+    `🎁 ¡${g.destinatario}, ${g.comprador} te regaló una Gift Card ${marca}!`,
     `Valor: ${formatoGs(g.monto)}`,
     `Código: ${g.codigo}`,
     `Válida hasta el ${fechaCorta(g.fechaVencimiento)}.`,
-    'Canjeala en cualquier sucursal Patachoca.',
+    `Canjeala en cualquier sucursal ${marca}.`,
   ].join('\n')
 }

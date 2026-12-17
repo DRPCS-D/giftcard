@@ -8,6 +8,7 @@ import { Field, Input } from '@/components/ui/field'
 import { canjearGiftCard, verificarGiftCard } from '@/hooks/useGiftCards'
 import { codigoValido, fechaCorta, fechaHoraCorta, formatearCodigo, formatoGs } from '@/lib/giftcard'
 import { sincronizar } from '@/lib/tablas'
+import { TIENDAS, tiendaDe } from '@/lib/tiendas'
 import type { ResultadoVerificacion } from '@/lib/tipos'
 
 const MENSAJE_ESTADO = {
@@ -138,7 +139,9 @@ export default function Canjear() {
             <BadgeEstado estado={res.estado} />
           </div>
 
-          <p className="font-display text-3xl font-bold text-foreground">{formatoGs(res.monto ?? 0)}</p>
+          <p className="rounded-md bg-primary/10 px-3 py-2 text-sm font-semibold text-primary">Tienda: {TIENDAS[tiendaDe(res.tienda)].nombre}</p>
+
+          <p className="text-3xl font-bold text-foreground">{formatoGs(res.monto ?? 0)}</p>
 
           <dl className="grid grid-cols-2 gap-2 text-sm">
             <div>

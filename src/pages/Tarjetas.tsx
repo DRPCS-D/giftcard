@@ -17,6 +17,7 @@ import { useSucursales } from '@/hooks/useSucursales'
 import { normalizar } from '@/lib/format'
 import { fechaCorta, fechaHoraCorta, formatoGs } from '@/lib/giftcard'
 import { exportarCsv } from '@/lib/csv'
+import { TIENDAS, tiendaDe, type Tienda } from '@/lib/tiendas'
 import { ESTADOS_GIFTCARD, ESTADO_LABEL, FORMA_PAGO_LABEL, type EstadoGiftCard, type GiftCard } from '@/lib/tipos'
 
 export default function Tarjetas() {
@@ -27,6 +28,7 @@ export default function Tarjetas() {
 
   const [busqueda, setBusqueda] = useState('')
   const [estado, setEstado] = useState<EstadoGiftCard | ''>('')
+  const [tienda, setTienda] = useState<Tienda | ''>('')
   const [detalle, setDetalle] = useState<GiftCard | null>(null)
   const [anulando, setAnulando] = useState(false)
   const [verComprobante, setVerComprobante] = useState(false)
@@ -41,10 +43,11 @@ export default function Tarjetas() {
     const q = normalizar(busqueda)
     return data.filter((g) => {
       if (estado && g.estado !== estado) return false
+      if (tienda && tiendaDe(g.tienda) !== tienda) return false
       if (!q) return true
       return normalizar([g.codigo, g.comprador, g.telefonoComprador, g.destinatario, g.email, nombreSucursal.get(g.sucursalId) ?? ''].join(' ')).includes(q)
     })
-  }, [data, busqueda, estado, nombreSucursal])
+  }, [data, busqueda, estado, tienda, nombreSucursal])
 
   const conteo = useMemo(() => {
     const c: Record<EstadoGiftCard, number> = { ACTIVA: 0, USADA: 0, VENCIDA: 0, ANULADA: 0 }
@@ -78,6 +81,14 @@ export default function Tarjetas() {
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input value={busqueda} onChange={(e) => setBusqueda(e.target.value)} placeholder="Buscar por código, nombre, email…" className="pl-9" />
         </div>
+        <Select value={tienda} onChange={(e) => setTienda(e.target.value as Tienda | '')} className="w-40" aria-label="Tienda">
+          <option value="">Todas las tiendas</option>
+          {Object.entries(TIENDAS).map(([valor, marca]) => (
+            <option key={valor} value={valor}>
+              {marca.nombre}
+            </option>
+          ))}
+        </Select>
         <Select value={estado} onChange={(e) => setEstado(e.target.value as EstadoGiftCard | '')} className="w-40">
           <option value="">Todos los estados</option>
           {ESTADOS_GIFTCARD.map((s) => (
@@ -89,18 +100,19 @@ export default function Tarjetas() {
       </div>
 
       {loading ? (
-        <TableSkeleton columnas={[16, 20, 18, 14, 12, 12, 8, 6]} />
+        <TableSkeleton columnas={[16, 12, 20, 18, 14, 12, 12, 8, 6]} />
       ) : error ? (
         <ErrorBox mensaje={error} />
       ) : filtradas.length === 0 ? (
         <Vacio icono={Gift} titulo={data.length === 0 ? 'Todavía no hay gift cards' : 'Sin resultados'} descripcion={data.length === 0 ? 'Creá la primera desde «Nueva».' : 'Probá con otra búsqueda o filtro.'} />
       ) : (
-        <TablaScroll total={filtradas.length} clave={`${busqueda}|${estado}`}>
+        <TablaScroll total={filtradas.length} clave={`${busqueda}|${estado}|${tienda}`}>
           {(limite) => (
             <>
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="px-4 py-2.5 font-medium">Código</th>
+                  <th className="px-4 py-2.5 font-medium">Tienda</th>
                   <th className="px-4 py-2.5 font-medium">Destinatario</th>
                   <th className="px-4 py-2.5 font-medium">Comprador</th>
                   <th className="px-4 py-2.5 font-medium">Sucursal</th>
@@ -127,6 +139,7 @@ export default function Tarjetas() {
                     className="cursor-pointer border-b border-border last:border-0 hover:bg-accent/40"
                   >
                     <td className="tabular px-4 py-2.5 font-mono text-xs font-medium text-foreground">{g.codigo}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">{TIENDAS[tiendaDe(g.tienda)].nombre}</td>
                     <td className="px-4 py-2.5 text-foreground">{g.destinatario}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{g.comprador}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{nombreSucursal.get(g.sucursalId) ?? '—'}</td>
@@ -182,6 +195,7 @@ export default function Tarjetas() {
 
             <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
               <Dato k="Estado" v={<BadgeEstado estado={actual.estado} />} />
+              <Dato k="Tienda" v={TIENDAS[tiendaDe(actual.tienda)].nombre} />
               <Dato k="Sucursal emisora" v={nombreSucursal.get(actual.sucursalId) ?? '—'} />
               <Dato k="Emitida" v={`${fechaCorta(actual.fechaEmision)} por ${actual.creadoPor || '—'}`} />
               <Dato k="Forma de pago" v={actual.formaPago ? FORMA_PAGO_LABEL[actual.formaPago] : '—'} />
