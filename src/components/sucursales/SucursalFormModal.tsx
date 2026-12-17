@@ -82,7 +82,7 @@ export function SucursalFormModal({
         <Field label="Nombre *">
           <Input value={nombre} onChange={(e) => setNombre(e.target.value)} maxLength={60} autoFocus />
         </Field>
-        <Field label="Tienda *" hint="Aquí solo se canjean las gift cards de esta tienda.">
+        <Field label="Tienda *" hint="Los gerentes de esta sucursal generan tarjetas de esta tienda.">
           <Select value={tienda} onChange={(e) => setTienda(e.target.value)}>
             <option value="">Elegir…</option>
             {Object.entries(TIENDAS).map(([valor, marca]) => (

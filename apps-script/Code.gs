@@ -636,7 +636,7 @@ function handleCrearGiftCard_(body) {
 
 /** Consulta un código (todos los roles autenticados). */
 function handleVerificarGiftCard_(body) {
-  var user = requireAuth_(body);
+  requireAuth_(body);
   var encontrada = buscarPorCodigo_(getSheet_(SHEET_GIFTCARDS), body.codigo);
   if (!encontrada) return jsonOut_({ ok: true, encontrada: false });
   var gc = rowToGiftCard_(encontrada.valores);
@@ -646,7 +646,6 @@ function handleVerificarGiftCard_(body) {
     encontrada: true,
     estado: gc.estado,
     tienda: gc.tienda,
-    bloqueo: bloqueoDeTienda_(user, gc),
     codigo: gc.codigo,
     comprador: gc.comprador,
     destinatario: gc.destinatario,
@@ -676,9 +675,6 @@ function handleCanjearGiftCard_(body) {
     if (gc.estado === 'USADA') throw new Error('Esta gift card ya fue canjeada.');
     if (gc.estado === 'ANULADA') throw new Error('Esta gift card fue anulada.');
     if (gc.estado === 'VENCIDA' || gc.fechaVencimiento < hoyISO_()) throw new Error('Esta gift card está vencida.');
-
-    var bloqueo = bloqueoDeTienda_(user, gc);
-    if (bloqueo) throw new Error(bloqueo);
 
     var fila = encontrada.indice;
     sheet.getRange(fila, COL_GC.estado + 1).setValue('USADA');
@@ -728,20 +724,6 @@ function handleReenviarEmail_(body) {
   if (gc.estado !== 'ACTIVA') throw new Error('Solo se reenvían tarjetas activas.');
   enviarEmailGiftCard_(gc);
   return jsonOut_({ ok: true });
-}
-
-/**
- * Cada tarjeta se canjea solo en sucursales de su tienda. Devuelve el motivo del
- * rechazo, o '' si puede. El admin puede canjear cualquiera.
- */
-function bloqueoDeTienda_(user, gc) {
-  if (user.rol === 'admin') return '';
-  if (!user.sucursales.length) return 'Tu usuario no tiene una sucursal asignada.';
-  var encontrada = filaPorId_(getSheet_(SHEET_SUCURSALES), COL_SUC.id, user.sucursales[0]);
-  if (!encontrada) return 'Tu sucursal ya no existe.';
-  if (rowToSucursal_(encontrada.valores).tienda === gc.tienda) return '';
-  var nombre = TIENDAS[gc.tienda].nombre;
-  return 'Esta gift card es de ' + nombre + ': solo se canjea en sucursales ' + nombre + '.';
 }
 
 /** El gerente solo opera sobre tarjetas de su sucursal. */
@@ -928,7 +910,7 @@ function htmlEmailGiftCard_(gc, conQr) {
       '<p style="margin:0 0 6px;font-size:18px;color:#221F32">¡Hola, <strong>' + esc_(gc.destinatario) + '</strong>!</p>' +
       '<p style="margin:0 0 18px;color:#555555;font-size:15px">' + esc_(gc.comprador) + ' te regaló una Gift Card ' + marca.nombre + '.</p>' +
       tarjeta +
-      '<p style="margin:20px 0;color:#555555;font-size:14px;text-align:center">Canjeala en cualquier sucursal ' + marca.nombre + ' mostrando el código QR o el código.</p>' +
+      '<p style="margin:20px 0;color:#555555;font-size:14px;text-align:center">Canjeala en cualquier sucursal Patachoca o Rock Sport mostrando el código QR o el código.</p>' +
       '<div style="background:' + marca.oscuro + ';border-radius:14px;color:#cbd5e0;padding:16px 20px;text-align:center;font-size:12px;line-height:1.7">' +
         (marca.web
           ? '<a href="' + marca.web + '" style="color:#ffffff;text-decoration:none">' + marca.web.replace('https://', '') + '</a> · ' +

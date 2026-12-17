@@ -163,10 +163,6 @@ export default function Canjear() {
               <CheckCircle2 className="size-5" />
               <span className="font-medium">¡Canjeada con éxito!</span>
             </div>
-          ) : res.estado === 'ACTIVA' && res.bloqueo ? (
-            <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-3 text-sm font-medium text-destructive">
-              {res.bloqueo}
-            </p>
           ) : res.estado === 'ACTIVA' ? (
             <Button size="lg" className="w-full" onClick={confirmar} disabled={canjeando}>
               {canjeando ? <Loader2 className="animate-spin" /> : <CheckCircle2 />} Confirmar canje de {formatoGs(res.monto ?? 0)}
@@ -183,7 +179,7 @@ export default function Canjear() {
             </div>
           )}
 
-          {(canjeada || res.estado !== 'ACTIVA' || res.bloqueo) && (
+          {(canjeada || res.estado !== 'ACTIVA') && (
             <Button variant="outline" className="w-full" onClick={nueva}>
               Canjear otra
             </Button>

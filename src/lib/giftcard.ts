@@ -134,6 +134,6 @@ export function textoCompartir(g: {
     `Valor: ${formatoGs(g.monto)}`,
     `Código: ${g.codigo}`,
     `Válida hasta el ${fechaCorta(g.fechaVencimiento)}.`,
-    `Canjeala en cualquier sucursal ${marca}.`,
+    'Canjeala en cualquier sucursal Patachoca o Rock Sport.',
   ].join('\n')
 }
