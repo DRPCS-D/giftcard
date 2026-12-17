@@ -61,9 +61,16 @@ export const TarjetaVisual = forwardRef<HTMLDivElement, { datos: DatosTarjeta }>
       <div style={{ position: 'absolute', left: -50, bottom: -90, width: 220, height: 220, borderRadius: '50%', background: marca.circulos[0] }} />
       <div style={{ position: 'absolute', right: 150, bottom: -60, width: 120, height: 120, borderRadius: '50%', background: marca.circulos[1] }} />
 
+      {marca.franja && (
+        <>
+          <div style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 10, background: marca.franja }} />
+          <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: 10, background: marca.franja }} />
+        </>
+      )}
+
       <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         {marca.logoBlanco ? (
-          <img src={marca.logoBlanco} alt={marca.nombre} style={{ height: 24, width: 'auto' }} />
+          <img src={marca.logoBlanco} alt={marca.nombre} style={{ width: marca.logoAncho, height: 'auto' }} />
         ) : (
           <span style={{ fontFamily: 'Poppins, Rubik, sans-serif', fontWeight: 700, fontSize: 22, letterSpacing: 3, textTransform: 'uppercase' }}>
             {marca.nombre}
@@ -94,7 +101,7 @@ export const TarjetaVisual = forwardRef<HTMLDivElement, { datos: DatosTarjeta }>
           <div style={{ marginTop: 6, fontSize: 14, opacity: 0.9, overflowWrap: 'anywhere' }}>
             {datos.mensaje}
           </div>
-          <div style={{ marginTop: 18, fontFamily: 'Poppins, Rubik, sans-serif', fontWeight: 700, fontSize: 44, lineHeight: 1 }}>
+          <div style={{ marginTop: 18, fontFamily: 'Poppins, Rubik, sans-serif', fontWeight: 700, fontSize: 44, lineHeight: 1, color: marca.acento }}>
             {formatoGs(datos.monto)}
           </div>
         </div>
@@ -120,7 +127,7 @@ export const TarjetaVisual = forwardRef<HTMLDivElement, { datos: DatosTarjeta }>
       >
         <div>
           <div style={{ fontSize: 11, opacity: 0.75, textTransform: 'uppercase', letterSpacing: 1 }}>Código</div>
-          <div style={{ fontFamily: '"Courier New", monospace', fontWeight: 700, fontSize: 22, letterSpacing: 2 }}>{datos.codigo}</div>
+          <div style={{ fontFamily: '"Courier New", monospace', fontWeight: 700, fontSize: 22, letterSpacing: 2, color: marca.acento }}>{datos.codigo}</div>
         </div>
         <div style={{ textAlign: 'right', fontSize: 12 }}>
           <div style={{ opacity: 0.75, textTransform: 'uppercase', letterSpacing: 1, fontSize: 11 }}>Válida hasta</div>

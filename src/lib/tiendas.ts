@@ -14,7 +14,14 @@ export interface MarcaTienda {
   web: string
   fondo: string
   circulos: [string, string]
+  /** Color de los rótulos, el monto y el código en la tarjeta. */
+  acento: string
+  /** Franja diagonal de «peligro» en los bordes (identidad de Rock Sport). */
+  franja: string
+  logoAncho: number
 }
+
+const FRANJA_AMARILLA = 'repeating-linear-gradient(135deg, #FFE500 0 12px, #111111 12px 24px)'
 
 export const TIENDAS: Record<Tienda, MarcaTienda> = {
   PATACHOCA: {
@@ -24,15 +31,20 @@ export const TIENDAS: Record<Tienda, MarcaTienda> = {
     web: 'www.patachoca.com.py',
     fondo: 'linear-gradient(135deg, #0093D7 0%, #0a6fa8 60%, #221F32 130%)',
     circulos: ['rgba(219,29,115,0.22)', 'rgba(237,166,51,0.22)'],
+    acento: '#ffffff',
+    franja: '',
+    logoAncho: 232,
   },
-  // Diseño provisorio hasta recibir el de Rock Sport.
   ROCKSPORT: {
     nombre: 'Rock Sport',
-    logoBlanco: '',
-    logo: '',
+    logoBlanco: '/rocksport-amarillo.png',
+    logo: '/rocksport-negro.png',
     web: '',
-    fondo: 'linear-gradient(135deg, #111111 0%, #2b2b2b 60%, #7a0f14 130%)',
-    circulos: ['rgba(215,25,32,0.28)', 'rgba(255,255,255,0.10)'],
+    fondo: '#131313',
+    circulos: ['rgba(255,229,0,0.07)', 'rgba(255,229,0,0.05)'],
+    acento: '#FFE500',
+    franja: FRANJA_AMARILLA,
+    logoAncho: 210,
   },
 }
 
