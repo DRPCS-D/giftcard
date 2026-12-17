@@ -11,6 +11,7 @@ import { TableSkeleton } from '@/components/ui/table-skeleton'
 import { TablaScroll } from '@/components/ui/tabla-scroll'
 import { useAuth } from '@/hooks/useAuth'
 import { useSucursales } from '@/hooks/useSucursales'
+import { TIENDAS, tiendaDe } from '@/lib/tiendas'
 import type { Sucursal } from '@/lib/tipos'
 
 export default function Sucursales() {
@@ -41,7 +42,7 @@ export default function Sucursales() {
       </div>
 
       {loading ? (
-        <TableSkeleton columnas={[30, 45, 15]} />
+        <TableSkeleton columnas={[25, 15, 45, 15]} />
       ) : error ? (
         <ErrorBox mensaje={error} />
       ) : data.length === 0 ? (
@@ -53,6 +54,7 @@ export default function Sucursales() {
               <thead>
                 <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th className="px-4 py-2.5 font-medium">Nombre</th>
+                  <th className="px-4 py-2.5 font-medium">Tienda</th>
                   <th className="px-4 py-2.5 font-medium">Dirección</th>
                   <th className="px-4 py-2.5 font-medium">Estado</th>
                 </tr>
@@ -72,6 +74,7 @@ export default function Sucursales() {
                     className="cursor-pointer border-b border-border last:border-0 hover:bg-accent/40"
                   >
                     <td className="px-4 py-2.5 font-medium text-foreground">{s.nombre}</td>
+                    <td className="px-4 py-2.5 text-muted-foreground">{TIENDAS[tiendaDe(s.tienda)].nombre}</td>
                     <td className="px-4 py-2.5 text-muted-foreground">{s.direccion || '—'}</td>
                     <td className="px-4 py-2.5">
                       <Badge tono={s.activo ? 'success' : 'neutral'}>{s.activo ? 'Activa' : 'Inactiva'}</Badge>

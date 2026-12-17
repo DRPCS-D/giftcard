@@ -8,6 +8,7 @@ export interface DatosSucursal {
   nombre: string
   direccion: string
   activo: boolean
+  tienda: string
 }
 
 export function useSucursales() {

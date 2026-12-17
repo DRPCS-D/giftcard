@@ -72,6 +72,8 @@ export interface GiftCard {
 export interface ResultadoVerificacion {
   encontrada: boolean
   tienda?: Tienda
+  /** Motivo por el que la sucursal del usuario no puede canjearla ('' si puede). */
+  bloqueo?: string
   estado?: EstadoGiftCard
   codigo?: string
   comprador?: string
@@ -88,6 +90,7 @@ export interface Sucursal {
   nombre: string
   direccion: string
   activo: boolean
+  tienda: Tienda
 }
 
 export interface UsuarioApp {

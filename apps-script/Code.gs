@@ -322,7 +322,7 @@ var COL_GC = {
   anuladoPor: 18, motivoAnulacion: 19, formaPago: 20,
   telefonoComprador: 21, tienda: 22
 };
-var COL_SUC = { id: 0, nombre: 1, direccion: 2, activo: 3 };
+var COL_SUC = { id: 0, nombre: 1, direccion: 2, activo: 3, tienda: 4 };
 var COL_USR = { usuario: 0, password: 1, rol: 2, activo: 3, sucursales: 4, nombre: 5 };
 
 var ESTADOS = ['ACTIVA', 'USADA', 'VENCIDA', 'ANULADA'];
@@ -630,7 +630,7 @@ function handleCrearGiftCard_(body) {
 
 /** Consulta un código (todos los roles autenticados). */
 function handleVerificarGiftCard_(body) {
-  requireAuth_(body);
+  var user = requireAuth_(body);
   var encontrada = buscarPorCodigo_(getSheet_(SHEET_GIFTCARDS), body.codigo);
   if (!encontrada) return jsonOut_({ ok: true, encontrada: false });
   var gc = rowToGiftCard_(encontrada.valores);
@@ -640,6 +640,7 @@ function handleVerificarGiftCard_(body) {
     encontrada: true,
     estado: gc.estado,
     tienda: gc.tienda,
+    bloqueo: bloqueoDeTienda_(user, gc),
     codigo: gc.codigo,
     comprador: gc.comprador,
     destinatario: gc.destinatario,
@@ -669,6 +670,9 @@ function handleCanjearGiftCard_(body) {
     if (gc.estado === 'USADA') throw new Error('Esta gift card ya fue canjeada.');
     if (gc.estado === 'ANULADA') throw new Error('Esta gift card fue anulada.');
     if (gc.estado === 'VENCIDA' || gc.fechaVencimiento < hoyISO_()) throw new Error('Esta gift card está vencida.');
+
+    var bloqueo = bloqueoDeTienda_(user, gc);
+    if (bloqueo) throw new Error(bloqueo);
 
     var fila = encontrada.indice;
     sheet.getRange(fila, COL_GC.estado + 1).setValue('USADA');
@@ -718,6 +722,21 @@ function handleReenviarEmail_(body) {
   if (gc.estado !== 'ACTIVA') throw new Error('Solo se reenvían tarjetas activas.');
   enviarEmailGiftCard_(gc);
   return jsonOut_({ ok: true });
+}
+
+/**
+ * Cada tarjeta se canjea solo en sucursales de su tienda. Devuelve el motivo del
+ * rechazo, o '' si puede. El admin sin sucursal asignada puede canjear cualquiera.
+ */
+function bloqueoDeTienda_(user, gc) {
+  if (!user.sucursales.length) {
+    return user.rol === 'admin' ? '' : 'Tu usuario no tiene una sucursal asignada.';
+  }
+  var encontrada = filaPorId_(getSheet_(SHEET_SUCURSALES), COL_SUC.id, user.sucursales[0]);
+  if (!encontrada) return 'Tu sucursal ya no existe.';
+  if (rowToSucursal_(encontrada.valores).tienda === gc.tienda) return '';
+  var nombre = TIENDAS[gc.tienda].nombre;
+  return 'Esta gift card es de ' + nombre + ': solo se canjea en sucursales ' + nombre + '.';
 }
 
 /** El gerente solo opera sobre tarjetas de su sucursal. */
@@ -972,13 +991,15 @@ function handleCreateSucursal_(body) {
   var nombre = limpiar_(body.nombre, 60);
   var direccion = limpiar_(body.direccion, 150);
   if (!nombre) throw new Error('El nombre es obligatorio.');
+  var tienda = String(body.tienda || '').trim().toUpperCase();
+  if (!TIENDAS.hasOwnProperty(tienda)) throw new Error('Elegí la tienda de la sucursal.');
 
   var sheet = getSheet_(SHEET_SUCURSALES);
   var lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     if (sucursalPorNombre_(sheet, nombre)) throw new Error('Ya existe una sucursal con ese nombre.');
-    agregarFilaTexto_(sheet, [Utilities.getUuid().slice(0, 8), nombre, direccion, true]);
+    agregarFilaTexto_(sheet, [Utilities.getUuid().slice(0, 8), nombre, direccion, true, tienda]);
     bumpRevision_('sucursales');
   } finally {
     lock.releaseLock();
@@ -993,6 +1014,8 @@ function handleUpdateSucursal_(body) {
   var direccion = limpiar_(body.direccion, 150);
   var activo = body.activo !== false;
   if (!nombre) throw new Error('El nombre es obligatorio.');
+  var tienda = String(body.tienda || '').trim().toUpperCase();
+  if (!TIENDAS.hasOwnProperty(tienda)) throw new Error('Elegí la tienda de la sucursal.');
 
   var sheet = getSheet_(SHEET_SUCURSALES);
   var lock = LockService.getScriptLock();
@@ -1005,6 +1028,7 @@ function handleUpdateSucursal_(body) {
     sheet.getRange(encontrada.indice, COL_SUC.nombre + 1).setValue(nombre);
     sheet.getRange(encontrada.indice, COL_SUC.direccion + 1).setValue(direccion);
     sheet.getRange(encontrada.indice, COL_SUC.activo + 1).setValue(activo);
+    sheet.getRange(encontrada.indice, COL_SUC.tienda + 1).setValue(tienda);
     bumpRevision_('sucursales');
   } finally {
     lock.releaseLock();
@@ -1238,7 +1262,7 @@ var ENCABEZADOS = {
   GiftCards: ['id', 'codigo', 'comprador', 'destinatario', 'email', 'telefono', 'monto', 'mensaje', 'notas',
               'fechaEmision', 'fechaVencimiento', 'estado', 'fechaUso', 'canjeadoPor', 'sucursalCanje',
               'creadoPor', 'sucursalId', 'fechaAnulacion', 'anuladoPor', 'motivoAnulacion', 'formaPago', 'telefonoComprador', 'tienda'],
-  Sucursales: ['id', 'nombre', 'direccion', 'activo'],
+  Sucursales: ['id', 'nombre', 'direccion', 'activo', 'tienda'],
   Usuarios: ['usuario', 'password', 'rol', 'activo', 'sucursales', 'nombre']
 };
 
@@ -1284,7 +1308,7 @@ function instalar() {
 
   var sucursales = ss.getSheetByName(SHEET_SUCURSALES);
   if (sucursales.getLastRow() < 2) {
-    agregarFilaTexto_(sucursales, [Utilities.getUuid().slice(0, 8), 'Central', '', true]);
+    agregarFilaTexto_(sucursales, [Utilities.getUuid().slice(0, 8), 'Central', '', true, 'PATACHOCA']);
     mensaje += 'Sucursal de ejemplo "Central" creada. ';
   }
 
@@ -1381,7 +1405,9 @@ function rowToSucursal_(row) {
     id: String(row[COL_SUC.id]).trim(),
     nombre: String(row[COL_SUC.nombre]).trim(),
     direccion: String(row[COL_SUC.direccion]).trim(),
-    activo: esActivo_(row[COL_SUC.activo])
+    activo: esActivo_(row[COL_SUC.activo]),
+    // Las sucursales anteriores a esta columna son de Patachoca.
+    tienda: String(row[COL_SUC.tienda] || '') === 'ROCKSPORT' ? 'ROCKSPORT' : 'PATACHOCA'
   };
 }
 
