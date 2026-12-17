@@ -59,9 +59,9 @@ describe('telefonoWhatsApp', () => {
 })
 
 describe('validarGiftCard', () => {
-  const ok = { ...FORM_VACIO, comprador: 'Ana', destinatario: 'Luis', monto: '50000', fechaVencimiento: '2999-01-01', formaPago: 'EFECTIVO' }
+  const ok = { ...FORM_VACIO, comprador: 'Ana', destinatario: 'Luis', monto: '150000', fechaVencimiento: '2999-01-01', formaPago: 'EFECTIVO' }
   it('acepta datos correctos', () => expect(validarGiftCard(ok)).toBeNull())
-  it('rechaza monto bajo', () => expect(validarGiftCard({ ...ok, monto: '500' })).toMatch(/monto/i))
+  it('rechaza monto bajo', () => expect(validarGiftCard({ ...ok, monto: '149000' })).toMatch(/monto/i))
   it('rechaza email inválido', () => expect(validarGiftCard({ ...ok, email: 'x' })).toMatch(/email/i))
   it('rechaza teléfono del comprador inválido', () => expect(validarGiftCard({ ...ok, telefonoComprador: 'abc' })).toMatch(/comprador/))
   it('exige forma de pago', () => expect(validarGiftCard({ ...ok, formaPago: '' })).toMatch(/forma de pago/))

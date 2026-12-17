@@ -1,7 +1,7 @@
 /** Utilidades puras del dominio gift card (códigos, montos, validación). */
 
 export const PREFIJO_CODIGO = 'PAT'
-export const MONTO_MINIMO = 1000
+export const MONTO_MINIMO = 150000
 export const MONTO_PASO = 1000
 export const MENSAJE_DEFECTO = 'Con mucho cariño'
 
